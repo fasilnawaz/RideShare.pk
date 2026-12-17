@@ -295,6 +295,9 @@ try
     {
       policy
           .WithOrigins(
+              "capacitor://localhost",
+              "http://localhost",
+              "https://localhost",
               "http://localhost:4200",
               "https://localhost:4200",
               "http://localhost:8100",

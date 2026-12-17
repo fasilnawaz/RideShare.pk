@@ -1,0 +1,10 @@
+**/bin/
+**/obj/
+RideSharing.Web/
+node_modules/
+.git/
+.vscode/
+*.log
+*.pdf
+*.png
+*.svg
