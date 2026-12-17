@@ -1,0 +1,136 @@
+/* Phase 9 — Global glass design system */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --rs-font: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --rs-bg-solid: #e8f5f0;
+  --rs-bg: linear-gradient(160deg, #e8faf3 0%, #e0f2fe 45%, #f0fdf4 100%);
+  --rs-text: #0f172a;
+  --rs-muted: #64748b;
+  --rs-primary: #12b76a;
+  --rs-primary-dark: #0d9f6e;
+  --rs-danger: #e11d48;
+  --rs-glass: rgba(255, 255, 255, 0.78);
+  --rs-glass-strong: rgba(255, 255, 255, 0.9);
+  --rs-glass-border: rgba(255, 255, 255, 0.85);
+  --rs-blur: 16px;
+  --rs-shadow: 0 12px 36px rgba(15, 23, 42, 0.08);
+  --rs-shadow-float: 0 16px 44px rgba(15, 23, 42, 0.12);
+  --rs-radius: 18px;
+  --rs-radius-sm: 12px;
+
+  --bg: #e8f5f0;
+  --text: #0f172a;
+  --muted: #64748b;
+  --primary: #12b76a;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  font-family: var(--rs-font);
+  color: var(--rs-text) !important;
+  background: var(--rs-bg-solid) !important;
+  background-image: var(--rs-bg) !important;
+  background-attachment: fixed !important;
+  -webkit-font-smoothing: antialiased;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font-family: inherit; }
+
+.rs-page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0.5rem 0.25rem 2.5rem;
+}
+
+.rs-glass, .rs-card {
+  background: var(--rs-glass-strong);
+  backdrop-filter: blur(var(--rs-blur));
+  -webkit-backdrop-filter: blur(var(--rs-blur));
+  border: 1px solid var(--rs-glass-border);
+  border-radius: var(--rs-radius);
+  box-shadow: var(--rs-shadow);
+}
+
+.rs-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 1.15rem;
+  border-radius: 999px;
+  border: none;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.rs-btn:active { transform: scale(0.98); }
+.rs-btn-primary {
+  background: linear-gradient(180deg, #34d399, #12b76a);
+  color: #fff;
+  box-shadow: 0 8px 18px rgba(18, 183, 106, 0.35);
+}
+.rs-btn-danger {
+  background: linear-gradient(180deg, #fb7185, #e11d48);
+  color: #fff;
+}
+.rs-btn-ghost {
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  color: #0f172a;
+}
+
+.rs-ico-3d {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #4ade80 0%, #22c55e 42%, #16a34a 100%);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.45) inset,
+    0 -3px 6px rgba(0, 0, 0, 0.12) inset,
+    0 8px 18px rgba(22, 163, 74, 0.38);
+  position: relative;
+}
+.rs-ico-3d::before {
+  content: '';
+  position: absolute;
+  left: 3px; right: 3px; top: 2px; height: 42%;
+  border-radius: 11px 11px 40% 40%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), transparent);
+  pointer-events: none;
+}
+
+.rs-inp {
+  width: 100%;
+  min-height: 46px;
+  padding: 0.5rem 0.85rem;
+  border-radius: 14px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: rgba(255, 255, 255, 0.95);
+  outline: none;
+}
+.rs-inp:focus {
+  border-color: rgba(18, 183, 106, 0.5);
+  box-shadow: 0 0 0 3px rgba(18, 183, 106, 0.12);
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb {
+  background: rgba(15, 23, 42, 0.12);
+  border-radius: 999px;
+}
+
+.leaflet-container {
+  width: 100% !important;
+  height: 100% !important;
+  z-index: 0;
+  border-radius: 16px;
+}

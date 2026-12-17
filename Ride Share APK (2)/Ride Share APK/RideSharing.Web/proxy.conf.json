@@ -1,0 +1,16 @@
+
+{
+  "/api": {
+    "target": "http://localhost:5245",
+    "secure": false,
+    "changeOrigin": true
+  },
+  "/hubs": {
+    "target": "http://localhost:5245",
+    "secure": false,
+    "changeOrigin": true,
+    "ws": true
+  }
+}
+
+

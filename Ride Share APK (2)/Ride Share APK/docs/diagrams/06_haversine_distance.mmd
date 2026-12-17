@@ -1,0 +1,7 @@
+%% 6. Haversine Distance Calculation
+flowchart LR
+    A["Point A (lat1, lng1) & Point B (lat2, lng2)"] --> B["Convert Degrees to Radians"]
+    B --> C["dLat = lat2 - lat1, dLon = lng2 - lng1"]
+    C --> D["a = sin^2(dLat/2) + cos(lat1)*cos(lat2)*sin^2(dLon/2)"]
+    D --> E["c = 2 * atan2(sqrt(a), sqrt(1-a))"]
+    E --> F["Distance (km) = 6371 * c"]

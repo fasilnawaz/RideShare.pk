@@ -1,0 +1,17 @@
+%% 9. Complete Ride Lifecycle State Machine
+stateDiagram-v2
+    [*] --> Requested
+    Requested --> Matching: Start Search
+    Matching --> Matched: Driver Found
+    Matched --> Confirmed: Driver Accepted
+    Confirmed --> DriverArriving: On The Way
+    DriverArriving --> DriverArrived: Arrived at Pickup
+    DriverArrived --> InProgress: PIN Verified / Start
+    InProgress --> Completed: Dropoff Complete
+    Requested --> Cancelled
+    Matching --> Cancelled
+    Matched --> Cancelled
+    Confirmed --> Cancelled
+    DriverArriving --> Cancelled
+    DriverArrived --> Cancelled
+    InProgress --> Cancelled

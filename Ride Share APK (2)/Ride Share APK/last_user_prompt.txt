@@ -1,0 +1,231 @@
+<USER_REQUEST>
+You are a senior full-stack developer on RideShare.pk.
+Implement ALL changes below end-to-end (backend + frontend)
+across **Driver** (`/driver/...`), **Passenger** (`/app/...`),
+and **Admin** (`/admin/...`).
+
+All new Angular code: standalone components, lazy loaded.
+All new APIs: `[Authorize]` with strict role policies.
+UI standards: Green brand `#12b76a`, glass design, sentence
+case everywhere, pill buttons min 44px height, consistent
+SVG icons (strictly NO emojis), loading = skeleton/spinner,
+empty states = icon + message + action, errors = specific
+inline messages. Real-time updates via SignalR, no manual
+refresh.
+
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+CHANGE 1 â€” PURGE PASSENGER COPY & "FIND A RIDE" FROM DRIVER
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+File: chat.component.ts / chat.component.html + driver shell/header
+
+Currently, on the Driver's Chat screen (`/driver/chat`), the
+empty state displays passenger copy ("When you book or join a
+ride, your direct chat with the driver...") and a "Find a
+ride" button. Additionally, in the Driver top bar, the
+`Driver` pill overlaps the green car icon and shows a
+duplicate green dot next to `â€¢ Online`.
+
+1A. Role-Aware Chat Empty State & Labels
+- Inspect `currentUser.role` in `ChatComponent`:
+    - When `role === 'Driver'`:
+        - Subtitle under `Messages`: `"Coordinate pickups,
+          stops, and trip details with your passengers."`
+        - Empty state heading: `"No passenger chats yet"`
+        - Empty state subtext: `"Go online on your active
+          route to accept live rides and chat with passengers
+          here."`
+        - Empty state CTA button: **`Go to live map`**
+          (routes to `/driver/routes` â€” NEVER `"Find a ride"`).
+    - Audit ALL `/driver/*` components, guards, and menu
+      items to guarantee zero links or references to
+      `/app/find-ride` or `"Find a ride"` exist for Drivers.
+
+1B. Fix Driver Top Bar Alignment & Duplicate Status Dot
+- Fix the mobile & desktop Driver top bar flex layout (`gap: 8px;
+  align-items: center;`):
+    - Render the green car logo box cleanly on the left with
+      zero overlap from the `Driver` role pill next to it.
+    - Keep ONE status indicator: the interactive `â€¢ Online` /
+      `â€¢ Offline` pill toggle (remove the redundant stray
+      green dot between `Online` and `SOS`).
+    - Keep `SOS` (shield SVG + `"SOS"`), notification bell
+      (live badge), and 3-line menu drawer button aligned
+      cleanly without overflow at `360px`.
+
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+CHANGE 2 â€” YANGO-STYLE DRIVER HOME & LIVE ROUTE MAP (/driver/routes)
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+File: driver-routes.component.ts + DriverController.cs + RideHub.cs
+
+Transform `/driver/routes` into a Yango Driver Pro-inspired
+live command screen synced 1:1 with the Passenger's 6 km
+live booking system:
+
+2A. Full-Viewport Live Map & Floating Yango Top HUD
+- Render a live map occupying the main screen (`min-height: 55vh`)
+  showing the driver's real-time GPS vehicle marker, active
+  route polyline, and nearby live passenger demand heat/pins.
+- Overlay a clean floating glass HUD bar at the top of the map:
+    - Left pill: **Today's Earnings** (`PKR {todayEarnings}`)
+    - Middle pill: **Completed Trips** (`{todayTrips} trips`)
+    - Right pill: **Rating** (`â˜… {rating}`)
+
+2B. Route Corridor, Seats & Gender Preference Sheet
+- Below the map, render a sleek glass control sheet where the
+  driver sets their live commute parameters before or while
+  driving:
+    - **Active Corridor**: `Origin` input (e.g., `Khana Pul`)
+      â†’ `Destination` input (e.g., `Taramri Chowk`) with a
+      `[Swap]` icon button and `[Use current location]` pin.
+    - **Available Seats**: `- 3 +` stepper (`1` to `4` seats).
+    - **Passenger Gender Filter**: Compact dropdown (`Any`,
+      `Male only`, `Female only`) matching the Passenger's
+      gender preference filter so the 6 km dispatch engine
+      only matches compatible requests.
+    - **Primary Yango Go-Online Button** (full-width 48px
+      pill):
+        - When Offline: Bright `#12b76a` pill **`Go Online`**
+          (starts 2â€“3s GPS streaming via SignalR
+          `UpdateDriverLocation` and registers driver in the
+          6 km live dispatch pool).
+        - When Online: Pulsing emerald status banner
+          `"Online Â· Matching passengers within 6 km of your
+          route"` + outlined **`Go Offline`** button.
+
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+CHANGE 3 â€” YANGO-STYLE 30-SECOND INCOMING RIDE REQUEST SHEET
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+File: incoming-ride-offer.component.ts + Driver layout
+
+When a passenger within 6 km taps `Search Rides` and the
+sequential dispatch pings this driver (`IncomingLiveRideOffer`):
+- Slide up an urgent Yango-style glass bottom sheet (with an
+  audio chime + animated 30-second countdown bar `00:30` â†’
+  `00:00`) displaying every detail the passenger selected:
+    1. **Pickup distance & ETA badge**: e.g. `"1.2 km Â· 3 mins
+       away"`
+    2. **Passenger & Preferences**: Passenger name, star
+       rating, seats needed (`1 seat`), and Gender Preference
+       pill (`Any` / `Male only` / `Female only`).
+    3. **Route Pins**: Pickup address (`Taramri Chowk`) and
+       Dropoff address (`Khana Pul`) + total trip km.
+    4. **Fare & Payment Method Pill** (prominently highlighted):
+       - Banknote SVG icon + **`Cash Â· PKR {fare}`** OR
+       - Card/transfer SVG icon + **`Online payment Â· PKR {fare}`**
+    5. **Action Row** (min 44px height):
+       - **`Decline`** (35% width, outlined pill)
+       - **`Accept ride`** (65% width, `#12b76a` filled pill)
+
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+CHANGE 4 â€” YANGO-STYLE ACTIVE TRIP EXECUTION (/driver/active-ride)
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+File: driver-active-ride.component.ts + RidesController.cs
+
+Once the driver accepts (or has an active ride), transition
+into the Yango-style split-screen Active Trip view (`48vh`
+live map + draggable glass bottom sheet) synchronized with
+every Passenger feature:
+
+4A. Live Map Sync (Passenger GPS + Added Stops)
+- Show the turn-by-turn route polyline from the driver's live
+  car marker to Pickup (and to Dropoff once started).
+- **Passenger Live Location**: Whenever the passenger toggles
+  `"Share my location with driver"` ON, immediately render
+  their live GPS marker on the driver's map with a status
+  badge `"Passenger sharing live location"`.
+- **Mid-Route Stops**: Whenever the passenger adds a stop
+  (`+ Add stop`), immediately insert the waypoint pin onto
+  the driver's map, update the route polyline, and show an
+  inline banner `"Passenger added a stop: {stopAddress}"`.
+
+4B. 4-Column Quick Action Bar (360px Safe, SVG Icons)
+- `grid-template-columns: repeat(4, 1fr); gap: 8px;`:
+    1. **`Call`**: Triggers `tel:{passenger.phoneNumber}` +
+       opens copyable phone number sheet.
+    2. **`Chat`**: Opens `/driver/chat?rideId={id}&userId={passengerId}`
+       directly into the passenger's chat thread.
+    3. **`Navigate`**: Opens external turn-by-turn maps URL
+       (`https://www.google.com/maps/dir/?api=1&destination={lat},{lng}`)
+       for the current leg (Pickup â†’ Stop â†’ Dropoff).
+    4. **`Safety`**: Opens Safety / immediate SOS sheet
+       (Police 15, Rescue 1122, and instant SOS broadcast to
+       Admin).
+
+4C. Step-by-Step Yango Trip Progression & Fare Settlement
+- Render a full-width 48px `#12b76a` primary action button at
+  the bottom of the sheet that advances the trip state via
+  SignalR:
+    1. **`Arrived at pickup`** â†’ Updates passenger screen to
+       `"Your driver is here"` and starts a subtle pickup
+       wait timer.
+    2. **`Start trip`** â†’ Updates ride status to `InProgress`
+       and switches map route to Dropoff.
+    3. **`Complete trip`** â†’ Opens the **Fare Settlement &
+       Rating Sheet**:
+       - If `Cash`: Shows `"Collect Cash: PKR {fare}"` with
+         `[Confirm cash collected]`.
+       - If `Online payment`: Shows `"Online payment: PKR
+         {fare}"` with `[Confirm payment verified]`.
+       - Includes optional 1â€“5 star rating for the passenger
+         and completes the ride, updating Driver earnings,
+         Passenger History, and Admin dashboard in real time.
+
+4D. Two-Way Cancellation Sync
+- Driver can tap `Cancel ride` to select a reason + optional
+  custom message (notifies Passenger & Admin).
+- If the Passenger cancels with a custom note, immediately
+  display a clean modal on the Driver screen showing the
+  passenger's reason and custom note, then return the driver
+  to `/driver/routes` Online state.
+
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+CHANGE 5 â€” DRIVER RIDES, EARNINGS, PROFILE & ADMIN SYNC
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+5A. Driver Rides & Earnings (`/driver/rides`)
+- Mirror Passenger `/app/history` with Driver-specific KPIs:
+  `Total Earned (PKR)`, `This Month`, `Completed Rides`,
+  compact Chart.js toggle (`[Rides]` / `[Earnings]`),
+  `Rides` tab (All / Active / Completed / Cancelled) +
+  `Earnings` tab with the single-row filter bar (Date
+  dropdown + `Filter` popover + `PDF` export), unified
+  `Asia/Karachi` 12-hour timestamps, and `"Cash"` / `"Online
+  payment"` labels.
+
+5B. Driver Profile & Vehicle Card (`/driver/profile`)
+- Centered profile header (80px avatar + camera SVG badge,
+  name, `Driver` badge, `"Member since..."`, `"Completed
+  rides"` & `"Rating"` chips â€” NO `"Need help? Contact
+  support"` card).
+- Add a dedicated **Vehicle & Verification** glass card
+  showing Vehicle Make/Model/Color, License Plate badge,
+  Seat Capacity, and CNIC/License verification badge.
+
+5C. Admin Live Control Parity (`/admin/...`)
+- Ensure Admin's Live Operations map, Rides drawer, and
+  Drivers list reflect the driver's active route corridor,
+  gender filter, live earnings, and passenger payment
+  confirmations in real time.
+
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+EXECUTION ORDER
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+1. CHANGE 1 (Remove `"Find a ride"` & passenger text from
+   Driver + fix Driver top bar overlap & duplicate dot)
+2. CHANGE 2 & CHANGE 3 (Yango-style Driver live route map,
+   earnings HUD, Go Online bar, and 30s incoming ride card)
+3. CHANGE 4 (Yango-style Active Trip screen: passenger GPS,
+   added stops, Call/Chat/Navigate/Safety bar, Arrived â†’
+   Start â†’ Complete fare settlement, and cancel sync)
+4. CHANGE 5 (Driver Rides/Earnings parity, Vehicle Profile
+   card, and Admin real-time sync)
+After EACH step run: `dotnet build` and `ng build`. Fix all
+errors before the next step, then report: files changed +
+what changed in each.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-11-19T22:58:57-07:00.
+
+The user has uploaded 1 image(s):
+- C:/Users/HHC/.gemini/antigravity/brain/08d8cf12-076c-4fa4-b5ff-6a8cf27169a6/.user_uploaded/media_1795154016040_aa791286.png
+You can embed this image in an artifact if you need the USER to review it.
+</ADDITIONAL_METADATA>

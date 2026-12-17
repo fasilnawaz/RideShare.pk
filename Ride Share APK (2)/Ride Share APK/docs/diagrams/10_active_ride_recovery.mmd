@@ -1,0 +1,10 @@
+%% 10. Active Ride Recovery Workflow
+flowchart TD
+    A["User Page Refresh / Chat Return / Re-login"] --> B["Component ngOnInit()"]
+    B --> C["GET /api/v1/rides/active (or /driver/active-ride)"]
+    C --> D["Backend Queries Ride + RideParticipants in DB"]
+    D --> E{"Active Ride Exists?"}
+    E -- "No" --> F["Show Normal Search / Requests Screen"]
+    E -- "Yes" --> G["Restore Ride State, Co-Riders, PIN & Stops"]
+    G --> H["SignalRService.joinRide(rideId)"]
+    H --> I["Live Tracking & Status Sync Resumed"]

@@ -1,0 +1,9 @@
+%% 3. Passenger Ride Request Workflow
+flowchart LR
+    A["Passenger Pick & Drop Select Kare"] --> B["GeoLocationSearchService (Places/Nominatim)"]
+    B --> C{"ServiceAreaValidator (Pindi/Isb?)"}
+    C -- "Bahar ka Shehar" --> D["400 Error Alert: Only Pindi / Islamabad"]
+    C -- "Valid Twin Cities" --> E["FareCalculator (Base + Per-Km)"]
+    E --> F["POST /api/v1/rides/live-dispatch"]
+    F --> G["Save RideRequest in DB"]
+    G --> H["Notify Matching Online Drivers via SignalR"]

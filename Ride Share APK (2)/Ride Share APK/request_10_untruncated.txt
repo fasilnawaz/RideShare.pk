@@ -1,0 +1,272 @@
+<USER_REQUEST>
+You are a senior full-stack developer on RideShare.pk.
+Build and wire up the complete **Admin Control Center**
+(`/admin/...`) end-to-end (backend + frontend), fully
+synchronized in real time via SignalR with both the
+**Passenger** (`/app/...`) and **Driver** (`/driver/...`)
+workspaces.
+
+All new Angular code: standalone components, lazy loaded.
+All new APIs: `[Authorize(Roles = "Admin")]`.
+UI standards: Green brand `#12b76a`, glass design, sentence
+case everywhere, pill buttons min 44px height, consistent
+SVG icons (strictly NO emojis), loading = skeleton/spinner,
+empty states = icon + message + action, errors = specific
+inline messages, single-row filter bars (no cluttered chip
+rows), and all modals/drawers strictly constrained to
+`max-width: calc(100vw - 24px)` so nothing overflows at
+`360px`. Real-time updates via SignalR, no manual refresh.
+
+════════════════════════════════════════════════════════
+CHANGE 1 — ADMIN SHELL, NAVIGATION & GLOBAL SOS LISTENER
+════════════════════════════════════════════════════════
+File: admin-shell.component.ts + app.routes.ts + RideHub.cs
+
+1A. Responsive Admin Layout (Desktop Sidebar + Mobile Drawer)
+- Route prefix: `/admin`, protected by `AdminRoleGuard`
+  (`role === 'Admin'`).
+- Top bar (`height: 56px`):
+    - Left: Mobile `≡` drawer toggle + RideShare.pk wordmark +
+      `Admin Control` emerald pill badge.
+    - Right: Live system status dot (`Live Sync`), active
+      `SOS Alerts` counter pill (flashes red when `> 0`),
+      and notification bell with unread badge.
+- Sidebar (desktop) & slide-out drawer (mobile) with SVG
+  icons:
+    1. **`Live Operations`** (`/admin/dashboard`)
+    2. **`Rides & Dispatch`** (`/admin/rides`)
+    3. **`Drivers`** (`/admin/drivers`)
+    4. **`Passengers`** (`/admin/passengers`)
+    5. **`Wallets & Top-ups`** (`/admin/wallets` — live badge
+       for pending EasyPaisa top-up requests)
+    6. **`Payments & Commission`** (`/admin/payments`)
+    7. **`SOS Command`** (`/admin/sos` — live red badge)
+    8. **`Support & FAQ`** (`/admin/support`)
+    9. **`System Settings`** (`/admin/settings`)
+    - Bottom: Red outlined **`Logout`** pill button (`44px`)
+      with confirmation modal.
+
+1B. Global Cross-Page SOS Alarm Listener
+- Subscribe to `Role_Admin` in `RideHub` across ALL `/admin/*`
+  routes.
+- Whenever ANY Passenger or Driver triggers `SOS`, immediately
+  open an urgent high-priority overlay modal with a looping
+  alarm sound (with `[Mute alarm]` toggle) showing sender
+  role, name, phone (`tel:` link), live GPS location, and
+  active ride details, plus `[Open in SOS Command]`.
+
+════════════════════════════════════════════════════════
+CHANGE 2 — LIVE OPERATIONS MAP & REAL-TIME KPIs (/admin/dashboard)
+════════════════════════════════════════════════════════
+File: admin-dashboard.component.ts + AdminDashboardController.cs
+
+2A. Real-Time Platform KPI Glass Cards
+- Endpoint: `GET /api/v1/admin/overview` (auto-updates via
+  SignalR events without refresh):
+    1. **Online Drivers** (count of drivers currently `Online`)
+    2. **Active Rides** (`Confirmed` + `Arriving` + `InProgress`)
+    3. **Live 6 km Searches** (passengers currently searching)
+    4. **Today's Gross Fare (`PKR`)**
+    5. **5% Platform Commission Earned (`PKR`)**
+    6. **Pending Top-Ups** (clickable → `/admin/wallets`)
+    7. **Open SOS Alerts** (clickable → `/admin/sos`)
+
+2B. Live Multi-Layer Operations Map
+- Full-width interactive map (`min-height: 460px`) displaying:
+    - **Online Drivers**: Live green car markers updating
+      every 2–3s with their active **mandatory via-route
+      polyline** (e.g., `Khana Pul → Taramri Chowk via
+      Islamabad Expressway`) and seat badge (`e.g., 2/4 seats`).
+      Clicking any driver opens a glass inspection card with
+      driver name, vehicle/plate, wallet balance, via-route,
+      and current passengers.
+    - **Active 6 km Passenger Search Circles**: Translucent
+      emerald 6 km radius rings around searching passengers.
+    - **Live Shared Passenger Locations**: Whenever a
+      passenger enables `"Share my location with driver"`,
+      plot their live GPS marker connected to their assigned
+      driver.
+
+2C. Real-Time Platform Activity Feed
+- Side/bottom glass feed streaming live SignalR events:
+  driver went online with via-route, passenger requested
+  seat, driver accepted, mid-route stop added, ride
+  completed + 5% fee deducted, ride cancelled (with reason),
+  and EasyPaisa top-up submitted.
+
+════════════════════════════════════════════════════════
+CHANGE 3 — RIDES & LIVE DISPATCH CONTROL (/admin/rides)
+════════════════════════════════════════════════════════
+File: admin-rides.component.ts + AdminRidesController.cs
+
+3A. Clean Single-Row Toolbar & Unified Timestamps
+- Summary strip: `Total Rides`, `Active`, `Completed`,
+  `Cancelled` (including custom-cancelled rides).
+- Single-row filter bar: Search input + Date range dropdown
+  (`All time`, `This month`, `This week`) + single `Filter`
+  popover button (`Status`: All/Searching/Active/Completed/
+  Cancelled; `Payment`: All/Cash/Online payment) + `Download
+  PDF` export (`jsPDF + jspdf-autotable`).
+- Unified `Asia/Karachi` 12-hour formatter (`"Sat 14 Nov
+  2026 · 08:15 AM"`).
+
+3B. Complete Ride Inspection Drawer & Admin Overrides
+- Clicking any ride opens a slide-over detail drawer showing:
+    - **Route & Mandatory Via-Path**: Origin, selected
+      via-corridor, Destination, and any **mid-route stops**
+      added by the passenger (`+ Add stop`).
+    - **Seat & Gender Roster**: Total vehicle seats, seated
+      passengers with their **Gender** (`Male` / `Female`) and
+      selected **Gender Preference** (`Any` / `Male only` /
+      `Female only`).
+    - **Financial Breakdown**: Fare (`PKR`), Payment Method
+      (`Cash` or `Online payment`), and **5% Platform
+      Commission (`PKR`)** deducted from the driver's wallet.
+    - **Cancellation Audit**: If cancelled, displays who
+      cancelled (`Passenger` or `Driver`), the selected reason
+      chip, AND the exact **custom message/note** typed by
+      the user.
+    - **Admin Override Actions** (`44px` pills):
+        • `[Force cancel ride]` (prompts Admin reason, cancels
+          ride, restores seat count, and notifies Passenger &
+          Driver via SignalR)
+        • `[Mark ride completed]` (settles stuck trips and
+          processes the 5% commission).
+
+════════════════════════════════════════════════════════
+CHANGE 4 — DRIVER & PASSENGER MANAGEMENT (/admin/drivers, /admin/passengers)
+════════════════════════════════════════════════════════
+File: admin-drivers.component.ts + admin-passengers.component.ts +
+AdminUsersController.cs
+
+4A. Drivers Control Panel (`/admin/drivers`)
+- Filter tabs: `All` | `Online Now` | `Pending Approval` |
+  `Low Wallet Balance` | `Suspended`.
+- Each driver row/card displays:
+    - Avatar, Name, Phone, CNIC & License verification status.
+    - Vehicle details (`Make, Model, Color, License Plate`)
+      and registered **Seat Capacity** (`e.g., 4 seats`).
+    - Live status (`Online` + current via-route or `Offline`),
+      `Chain of requests` status, Performance rating (`★`),
+      Completion rate, and current **Wallet Balance (`PKR`)**.
+- Admin actions:
+    - **`[Approve Driver]`** (for newly registered drivers)
+    - **`[Suspend]` / `[Reactivate]`** (immediately blocks/
+      restores login and `Go Online` access via SignalR)
+    - **`[Edit Vehicle / Seats]`** (update registered seat
+      count or plate if needed).
+
+4B. Passengers Control Panel (`/admin/passengers`)
+- Searchable list showing Passenger Name, Phone, Gender,
+  `Completed Rides` count, `Cancelled Rides` count, average
+  rating from drivers, and account status.
+- Admin actions: **`[Suspend]` / `[Activate]`** and
+  `[View Ride History]`.
+
+════════════════════════════════════════════════════════
+CHANGE 5 — WALLETS, 5% FEE & EASYPAISA TOP-UPS (/admin/wallets & /admin/payments)
+════════════════════════════════════════════════════════
+File: admin-wallets.component.ts + admin-payments.component.ts +
+AdminWalletController.cs
+
+5A. Pending EasyPaisa Top-Up Approval Queue (`/admin/wallets`)
+- Dedicated priority section at the top of `/admin/wallets`
+  listing all driver top-up requests submitted with EasyPaisa
+  Transaction IDs (TID):
+    - Displays: Driver Name, Phone, Requested Amount (`PKR`),
+      **EasyPaisa TID**, Sender Number, and Submitted Time.
+    - **`[Approve & Credit]`** (`#12b76a` 44px pill):
+        • Credits `Amount` to `DriverWallet.BalancePkr`.
+        • Logs an `EasyPaisaRecharge` ledger transaction.
+        • Emits `DriverWalletUpdated` via SignalR so the
+          driver's locked `Offline / Accept` controls unlock
+          immediately without refreshing.
+    - **`[Reject]`** (red outlined 44px pill):
+        • Prompts for rejection note (e.g., `"Invalid TID"`),
+          marks request `Rejected`, and notifies the driver
+          via SignalR.
+
+5B. All Driver Wallets & Manual Balance Adjustment
+- Searchable table/cards of all drivers showing:
+  `Current Balance (PKR)`, `Total 5% Commissions Paid (PKR)`,
+  and `Last Recharge Date`.
+- Includes a **`[+ Adjust Balance]`** button per driver (to
+  credit promotional bonus or adjust balance with an audit
+  note).
+
+5C. Platform Payments & 5% Commission Ledger (`/admin/payments`)
+- Summary cards: `Total Ride Volume (PKR)`, `Cash Rides
+  Volume`, `Online Payment Rides Volume`, and `Total 5%
+  Platform Commission Collected (PKR)`.
+- Clean single-row filter bar (`All time / This month / This
+  week` + `Filter` popover for `Cash` vs `Online payment`
+  and `Completed` vs `Pending`) + `Download PDF` export.
+
+════════════════════════════════════════════════════════
+CHANGE 6 — SOS COMMAND CENTER (/admin/sos)
+════════════════════════════════════════════════════════
+File: admin-sos.component.ts + AdminSosController.cs
+
+- Split view: Active/Historical SOS Alerts list + Live GPS
+  Tracking Map.
+- Displays every SOS alert with status badges:
+  `Active Emergency` (pulsing red), `Acknowledged` (amber),
+  `False Alarm (Cancelled by User)` (slate), or `Resolved`
+  (emerald).
+- Shows full incident dossier: Sender (`Passenger` or
+  `Driver`), Phone (`tel:` quick call), live updating GPS
+  coordinates, active ride route, vehicle plate, driver, and
+  co-passengers.
+- Admin action buttons (`44px` pills):
+  **`[Acknowledge & Dispatch Help]`** and **`[Mark Resolved]`**
+  (updates sender's confirmation screen in real time via
+  SignalR).
+
+════════════════════════════════════════════════════════
+CHANGE 7 — SUPPORT TICKETS, FAQ CMS & SYSTEM SETTINGS
+════════════════════════════════════════════════════════
+File: admin-support.component.ts + admin-settings.component.ts +
+AdminConfigController.cs
+
+7A. Support Tickets & Dynamic FAQ Manager (`/admin/support`)
+- **Tickets Tab**: View all Passenger and Driver support
+  tickets (`New`, `In Progress`, `Resolved`), reply inline,
+  and change status (notifies user in real time).
+- **FAQ Manager Tab**: Full CRUD (Add, Edit, Reorder, Delete)
+  for the FAQs rendered on `/app/faq` across Passenger and
+  Driver apps.
+
+7B. Live Platform Configuration (`/admin/settings`)
+- Persist settings in `SystemSettings` table and broadcast
+  updates via SignalR:
+    - **`AdminEasyPaisaNumber`** (e.g., `0300-1234567`) —
+      automatically shown on the Driver's `Top up` modal.
+    - **`AdminEasyPaisaAccountTitle`** (e.g., `RideShare.pk
+      Administration`)
+    - **`DriverCommissionPercent`** (default `5`)
+    - **`InitialDriverWalletBalancePkr`** (default `200`)
+    - **`SearchRadiusKm`** (default `6`)
+    - **`WalletEnabledForPassengers`** (default `false`)
+    - **`AdvanceBookingEnabled`** (default `false`)
+
+════════════════════════════════════════════════════════
+EXECUTION ORDER
+════════════════════════════════════════════════════════
+1. CHANGE 1 & CHANGE 7 Backend (`AdminRoleGuard`, `Role_Admin`
+   SignalR group, `SystemSettings` endpoints for EasyPaisa
+   number & 5% commission, and Admin API controllers)
+2. CHANGE 2 & CHANGE 3 (`Live Operations` real-time map &
+   KPIs + `Rides & Dispatch` drawer with via-routes, gender
+   roster, added stops, and custom cancel notes)
+3. CHANGE 4 & CHANGE 5 (`Drivers` & `Passengers` management +
+   `Wallets & Top-ups` EasyPaisa TID approval queue +
+   `Payments & 5% Commission` ledger with PDF export)
+4. CHANGE 6 & CHANGE 7 Frontend (`SOS Command Center` with
+   live alarm + `Support & FAQ CMS` + `System Settings` UI)
+After EACH step run: `dotnet build` and `ng build`. Fix all
+errors before the next step, then report: files changed +
+what changed in each.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-11-24T22:14:13-07:00.
+</ADDITIONAL_METADATA>

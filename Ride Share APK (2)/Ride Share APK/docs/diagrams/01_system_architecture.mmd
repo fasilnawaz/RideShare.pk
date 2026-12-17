@@ -1,0 +1,26 @@
+%% 1. Complete System Architecture
+flowchart TB
+    subgraph Client["Frontend (Angular 19 + Capacitor)"]
+        PAX["Passenger Workspace (/app/*)"]
+        DRV["Driver Workspace (/driver/*)"]
+        ADM["Admin Control (/admin/*)"]
+        SR_C["SignalRService & GeolocationService"]
+    end
+    subgraph API["Backend (.NET 8 Web API)"]
+        CTRL["32 REST Controllers (/api/v1/*)"]
+        AUTH["JWT & RBAC Middleware"]
+        HUB["RideHub (/hubs/ride)"]
+        SVC["Application & Matching Services"]
+    end
+    subgraph Data["Database & External Services"]
+        EF["EF Core In-Memory LINQ Engine"]
+        MDB[("MongoDB Collections")]
+        GEO["Google Maps / OSRM / Nominatim"]
+    end
+    PAX & DRV & ADM --> CTRL
+    PAX & DRV & ADM --> SR_C
+    SR_C <-->|WebSocket + JWT| HUB
+    CTRL --> AUTH --> SVC
+    HUB --> SVC
+    SVC --> EF <-->|Sync Read/Write| MDB
+    SVC --> GEO

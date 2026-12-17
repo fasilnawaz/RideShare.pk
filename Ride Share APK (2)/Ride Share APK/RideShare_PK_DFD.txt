@@ -1,0 +1,115 @@
+================================================================================
+DATA FLOW DIAGRAM (DFD) SPECIFICATION
+================================================================================
+Project Title   : RideShare.pk — Smart Daily Commute & Corridor Ride-Sharing Platform
+Document Type   : Final Year Project (FYP) System Data Flow & DFD Specification
+Version         : 1.0 (Production Baseline)
+Date            : December 4, 2026
+Levels Included : Level 0 (Context Diagram) & Level 1 (Detailed Sub-Processes)
+================================================================================
+
+
+1. DFD NOTATION & SYMBOLS USED
+--------------------------------------------------------------------------------
+  - External Entity [Rectangle]     : Origin or destination of data outside
+                                      the system (Passenger, Driver, Admin,
+                                      Google Maps / Leaflet-OSRM, EasyPaisa).
+  - Process (Rounded Box / Circle)  : System function transforming input data
+                                      into output data.
+  - Data Store [Open Rectangle]     : Persistent repository (D1..D6).
+  - Data Flow [Labeled Arrow]       : Direction and payload of moving data.
+
+
+2. DFD LEVEL 0 — CONTEXT DIAGRAM
+--------------------------------------------------------------------------------
+System Boundary: (0.0 RideShare.pk Smart Daily Commute Platform)
+
+  External Entities & Data Flows:
+  - Passenger ---> [Credentials, Pick/Drop Search, Booking Request, GPS,
+                    4-Digit PIN, SOS Trigger, "I am Safe"] ---> (0.0 System)
+  - (0.0 System) ---> [Autocomplete Suggestions, Shared Fare Breakdown,
+                       6 km Radar & Live Driver GPS, PIN, SOS Status] ---> Passenger
+
+  - Driver ---> [Corridor Pick/Drop/Via-Stop, Online Toggle, GPS Stream (2-3s),
+                 Per-Rider Arrived/Start/End, EasyPaisa Receipt] ---> (0.0 System)
+  - (0.0 System) ---> [Seat-Gated Pop-up Offers, Multi-Rider Manifest,
+                       5% Commission & Wallet Balance] ---> Driver
+
+  - Admin / Sub-Admins ---> [Fare/Map/SOS Audio Settings, Top-Up Approval,
+                             SOS Triage, RBAC Permissions] ---> (0.0 System)
+  - (0.0 System) ---> [Live Fleet Map, SOS Beacon & Alarm, Audit Logs,
+                       KPI Reports] ---> Admin / Sub-Admins
+
+  - (0.0 System) <---> [Place Predictions, Directions Polyline, Reverse
+                        Geocode] <---> Google Maps (Primary) / Leaflet-OSRM
+
+
+3. DFD LEVEL 1 — SUB-PROCESSES & DATA STORES
+--------------------------------------------------------------------------------
+
+DATA STORES:
+  - D1: Users, Vehicles & RBAC DB (Users, DriverProfiles, Vehicles)
+  - D2: Routes & Corridors DB (Routes, PreferredCorridor Polylines)
+  - D3: Rides, Requests & History DB (Rides, RideRequests, RideHistories)
+  - D4: Wallets & Payments DB (Wallets, WalletTransactions, Payments)
+  - D5: SOS Alerts & Pings DB (SosAlerts, SosLocationPings)
+  - D6: SystemSettings DB (Fares, GoogleMapsApiKey, SosAudioPreset)
+
+PROCESSES:
+
+[Process 1.0] Authentication, Verification & RBAC
+  - Inputs : Login/Register credentials, Driver docs, Admin module assignments.
+  - Logic  : Validates credentials, issues JWT Bearer + refresh tokens, enforces
+             [Authorize] & [RequireAdminModule] policies.
+  - Stores : Reads/Writes D1 (Users, DriverProfiles, Vehicles).
+  - Outputs: JWT Token, Role Workspace Route (/app, /driver, /admin).
+
+[Process 2.0] Unified Place Search, Geocoding & Geofencing
+  - Inputs : 1+ character keystrokes from Passenger/Driver, Admin Map Config.
+  - Logic  : Queries Google Places Autocomplete (country=pk, 30km Twin-City
+             bias); auto-fails over in <=4000ms to Nominatim + local index.
+             Enforces Rawalpindi/Islamabad geofence on booking.
+  - Stores : Reads D6 (GoogleMapsApiKey, PreferGoogleMaps).
+  - Outputs: Ranked place suggestions, step-level road polylines, street names.
+
+[Process 3.0] Corridor Matching & 6 km Live Dispatch
+  - Inputs : Passenger RideRequest, Driver Active Corridor (Pick, Drop, Via).
+  - Logic  : RouteCorridorMatcher checks <= 2.0 km perpendicular distance and
+             forward order (idxPickup < idxDropoff). LiveDispatchService scans
+             within 6.0 km radius; suppresses pop-ups if availableSeats == 0.
+  - Stores : Reads/Writes D2 (Routes), D3 (RideRequests, Rides).
+  - Outputs: SignalR IncomingLiveRideOffer, SeatAvailabilityUpdated.
+
+[Process 4.0] Per-Rider Trip Lifecycle & Live GPS Streaming
+  - Inputs : Driver actions (Arrived, Start, End per bookingId), 2-3s GPS.
+  - Logic  : Updates individual Ride status independently; logs RideHistories;
+             frees +1 seat on End without hiding other active/completed riders.
+  - Stores : Reads/Writes D3 (Rides, RideHistories).
+  - Outputs: SignalR RiderStatusUpdated, DriverLocationUpdated, RideCompleted.
+
+[Process 5.0] Shared Fare & 5% Wallet Commission Settlement
+  - Inputs : Distance (km), shared rider count, EasyPaisa receipt (< 5 MB).
+  - Logic  : Calculates PKR 60 fixed base + (km * PerKmRate / sharedRiders);
+             deducts 5% driver wallet commission on completion; queues top-ups.
+  - Stores : Reads D6 (FixedBaseFarePerPersonPkr, PerKmRatePkr); Writes D4.
+  - Outputs: Transparent fare breakdown, updated wallet balance, receipts.
+
+[Process 6.0] Safety & SOS Command Center
+  - Inputs : Immediate SOS trigger, GPS pings, "I am Safe" cancellation,
+             Admin Acknowledge/Resolve & SOS audio config.
+  - Logic  : Reverse-geocodes street address, raises SignalR SosAlertRaised +
+             plays configured Voice 1/2/3 or <=3.0s custom audio. On "I am Safe",
+             sets CancelledUserSafe and emits SosCancelledSafe to stop alarm.
+  - Stores : Reads D6 (SosAudioPreset, CustomSosAudioUrl); Writes D5.
+  - Outputs: Live SOS beacon map, incident log ("Cancelled · User is safe").
+
+[Process 7.0] Admin Control Center & System Governance
+  - Inputs : Admin settings updates, SOS audio uploads (<= 3.0s), fleet queries.
+  - Logic  : Updates fares, EasyPaisa number, Google Maps API key, SOS audio;
+             broadcasts SystemSettingsUpdated via SignalR.
+  - Stores : Reads D1..D5; Reads/Writes D6 (SystemSettings).
+  - Outputs: Live Operations fleet map, KPI dashboards, Audit logs.
+
+================================================================================
+END OF DFD SPECIFICATION
+================================================================================

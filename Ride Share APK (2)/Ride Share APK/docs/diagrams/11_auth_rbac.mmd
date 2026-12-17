@@ -1,0 +1,10 @@
+%% 11. Authentication and Role-Based Access
+flowchart LR
+    A["POST /api/v1/auth/login"] --> B["BCrypt.Verify(password, hash)"]
+    B --> C["ResolveAndRepairUserRolesAsync()"]
+    C --> D["Generate JWT (AccessToken + RefreshToken)"]
+    D --> E["API Request + Authorization: Bearer JWT"]
+    E --> F{"[Authorize(Roles/Policy)] Check"}
+    F -- "Passenger" --> G["/app/* Endpoints"]
+    F -- "Driver" --> H["/driver/* Endpoints"]
+    F -- "Admin / SuperAdmin" --> I["/admin/* (AdminAccess / AdminWrite / AdminSuperOnly)"]

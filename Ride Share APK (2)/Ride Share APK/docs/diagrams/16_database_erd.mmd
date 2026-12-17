@@ -1,0 +1,15 @@
+%% 16. Database ERD (Core Entities)
+erDiagram
+    User ||--o{ UserRole : has
+    Role ||--o{ UserRole : assigned
+    User ||--o| DriverProfile : owns
+    User ||--o{ Vehicle : owns
+    User ||--o{ RideRequest : creates
+    Route ||--o{ RideRequest : defines
+    Ride ||--o{ RideParticipant : includes
+    User ||--o{ RideParticipant : joins
+    Ride ||--o{ ChatMessage : contains
+    Ride ||--o{ Payment : settles
+    User ||--o{ UserLocation : tracks
+    User ||--o{ AppNotification : receives
+    User ||--o{ SosAlert : triggers

@@ -1,0 +1,176 @@
+================================================================================
+ENTITY RELATIONSHIP DIAGRAM (ERD) SPECIFICATION
+================================================================================
+Project Title   : RideShare.pk — Smart Daily Commute & Corridor Ride-Sharing Platform
+Document Type   : Final Year Project (FYP) Database Design & ERD Specification
+Version         : 1.0 (Production Baseline)
+Date            : December 4, 2026
+Persistence     : EF Core (.NET 8.0) + MongoDB (MongoStore)
+================================================================================
+
+
+1. OVERVIEW OF DATABASE ENTITIES
+--------------------------------------------------------------------------------
+RideShare.pk models its operational data across 14 core entities supporting
+multi-role authentication, vehicle & corridor management, independent per-rider
+bookings, shared fare settlement (PKR 60 fixed + shared per-km), 5% driver
+wallet commission, EasyPaisa top-ups, and real-time SOS emergency telemetry.
+
+
+2. ENTITIES & ATTRIBUTES (DATA DICTIONARY)
+--------------------------------------------------------------------------------
+
+[1] Users
+  - id (PK, Guid)
+  - first_name, last_name (string)
+  - email (string, unique)
+  - phone_number (string)
+  - password_hash (string)
+  - gender (enum: Male, Female, PreferNotToSay)
+  - profile_image_url (string, nullable)
+  - is_active, is_deleted (bool)
+  - created_at, updated_at (DateTime)
+
+[2] DriverProfiles
+  - id (PK, Guid)
+  - user_id (FK -> Users.id, 1:1)
+  - cnic_number, license_number (string)
+  - is_verified, is_available (bool)
+  - preferred_corridor (JSON: origin, dest, polyline, seats, viaLabel)
+  - rating_average (decimal)
+  - total_rides_completed (int)
+
+[3] Vehicles
+  - id (PK, Guid)
+  - driver_id (FK -> Users.id, 1:1 / 1:N)
+  - make, model, color, registration_number (string)
+  - seating_capacity (int, default 4)
+  - vehicle_type_id (FK -> VehicleTypes.id)
+  - is_active (bool)
+
+[4] Routes
+  - id (PK, Guid)
+  - user_id (FK -> Users.id)
+  - source_address, destination_address (string)
+  - source_latitude, source_longitude (decimal)
+  - destination_latitude, destination_longitude (decimal)
+  - distance_km (double)
+  - duration_minutes (int)
+  - polyline (string: dense step-level coordinates)
+
+[5] Rides (Independent Per-Passenger Booking Record)
+  - id (PK, Guid)
+  - route_id (FK -> Routes.id)
+  - status (enum: Confirmed, DriverArriving, DriverArrived, InProgress,
+            Completed, Cancelled)
+  - fare_amount (decimal: PKR 60 fixed + shared distance)
+  - verification_pin (string, 4-digit)
+  - driver_current_lat, driver_current_lng (double, nullable)
+  - started_at, completed_at, cancelled_at (DateTime, nullable)
+  - notes (string)
+
+[6] RideParticipants
+  - id (PK, Guid)
+  - ride_id (FK -> Rides.id)
+  - user_id (FK -> Users.id)
+  - role (enum: Passenger, Driver)
+  - has_confirmed (bool)
+  - confirmed_at (DateTime, nullable)
+
+[7] RideHistories
+  - id (PK, Guid)
+  - ride_id (FK -> Rides.id)
+  - from_status, to_status (enum: RideStatus)
+  - note (string)
+  - changed_by_user_id (FK -> Users.id)
+  - changed_at (DateTime)
+
+[8] RideRequests
+  - id (PK, Guid)
+  - user_id (FK -> Users.id)
+  - route_id (FK -> Routes.id)
+  - seats_needed (int, 1-4)
+  - gender_preference (string: Any, MaleOnly, FemaleOnly)
+  - status (enum: Open, Matched, Cancelled, Expired)
+  - requested_departure_time (DateTime)
+
+[9] Wallets
+  - id (PK, Guid)
+  - user_id (FK -> Users.id, 1:1)
+  - balance (decimal, default PKR 200 for new drivers)
+  - currency (string, "PKR")
+  - updated_at (DateTime)
+
+[10] WalletTransactions
+  - id (PK, Guid)
+  - wallet_id (FK -> Wallets.id)
+  - amount (decimal)
+  - transaction_type (enum: TopUp, CommissionDeduction, Bonus)
+  - receipt_image_url (string, < 5 MB EasyPaisa upload)
+  - status (enum: Pending, Approved, Rejected)
+  - reference_ride_id (Guid, nullable)
+
+[11] Payments
+  - id (PK, Guid)
+  - ride_id (FK -> Rides.id)
+  - payer_id (FK -> Users.id)
+  - amount (decimal)
+  - payment_method (string: Cash, OnlinePayment)
+  - status (enum: Pending, Completed, Failed)
+  - completed_at (DateTime, nullable)
+
+[12] SosAlerts
+  - id (PK, Guid)
+  - user_id (FK -> Users.id)
+  - ride_id (FK -> Rides.id, nullable)
+  - initial_latitude, initial_longitude, accuracy_meters (double)
+  - status (string: Active, Acknowledged, Resolved, CancelledUserSafe)
+  - triggered_at, acknowledged_at, resolved_at, cancelled_at_utc (DateTime)
+  - resolution_note (string)
+
+[13] SosLocationPings
+  - id (PK, Guid)
+  - sos_alert_id (FK -> SosAlerts.id)
+  - latitude, longitude, accuracy_meters (double)
+  - recorded_at (DateTime)
+
+[14] SystemSettings
+  - id (PK, Guid)
+  - fixed_base_fare_per_person_pkr (decimal, 60.0)
+  - per_km_rate_pkr (decimal, 22.0)
+  - minimum_fare_pkr (decimal, 80.0)
+  - driver_commission_percent (decimal, 5.0)
+  - search_radius_km (double, 6.0)
+  - google_maps_api_key (string)
+  - prefer_google_maps (bool, true)
+  - sos_audio_preset (string: voice1, voice2, voice3, custom)
+  - custom_sos_audio_url (string, <= 3.0s)
+
+
+3. ENTITY RELATIONSHIPS & CARDINALITIES
+--------------------------------------------------------------------------------
+  1. Users (1) -------- (1) DriverProfiles
+     A registered user with Driver role owns one DriverProfile.
+  2. Users (1) -------- (1..N) Vehicles
+     Each Driver operates their active registered Vehicle (seating_capacity).
+  3. Users (1) -------- (N) Routes
+     Passengers and Drivers create multiple Routes / Corridors.
+  4. Routes (1) ------- (N) Rides
+     Each Ride booking references a Route geometry (pickup/dropoff/polyline).
+  5. Users (M) -------- (N) Rides  [via RideParticipants]
+     A Ride links a Passenger and a Driver via RideParticipants.
+  6. Rides (1) -------- (N) RideHistories
+     Every status transition (Confirmed -> Arrived -> InProgress -> Completed)
+     is audited in RideHistories.
+  7. Users (1) -------- (1) Wallets -------- (N) WalletTransactions
+     Each user has one Wallet; EasyPaisa top-ups and 5% commission deductions
+     are recorded as WalletTransactions.
+  8. Rides (1) -------- (1..N) Payments
+     Each Ride has a Payment record (Cash or OnlinePayment).
+  9. Users (1) -------- (N) SosAlerts -------- (N) SosLocationPings
+     An SOS alert belongs to a User (and optional Ride) and stores continuous
+     GPS SosLocationPings.
+
+================================================================================
+END OF ERD SPECIFICATION
+================================================================================

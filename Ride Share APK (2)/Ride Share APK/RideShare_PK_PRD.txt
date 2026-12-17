@@ -1,0 +1,335 @@
+================================================================================
+PRODUCT REQUIREMENTS DOCUMENT (PRD)
+================================================================================
+Project Title   : RideShare.pk — Smart Daily Commute & Corridor Ride-Sharing Platform
+Document Type   : Final Year Project (FYP) / Production Product Requirements Document
+Version         : 1.0 (Production Baseline)
+Date            : December 4, 2026
+Target Region   : Rawalpindi & Islamabad (Twin Cities), Pakistan
+Brand Identity  : RideShare.pk (#12B76A Emerald Green, Glassmorphic UI)
+================================================================================
+
+
+TABLE OF CONTENTS
+--------------------------------------------------------------------------------
+1. Project Overview & Objective
+2. Target Audience (Users & Roles)
+3. User Stories / Use Cases
+4. Functional Requirements (Core Features)
+5. Non-Functional Requirements
+6. UI/UX Wireframes & Design Flow
+7. Tech Stack & APIs
+8. Out of Scope (Current Version Exclusions)
+
+
+================================================================================
+1. PROJECT OVERVIEW & OBJECTIVE
+================================================================================
+
+1.1 Product Summary
+RideShare.pk is a full-stack, real-time daily commute and corridor-based
+ride-sharing platform engineered specifically for commuters in the Twin Cities
+(Rawalpindi and Islamabad, Pakistan). Unlike traditional point-to-point taxi
+hailing apps that treat every trip as an isolated private booking, RideShare.pk
+matches passengers with drivers already traveling along the same road corridor
+(such as Murree Road, Islamabad Expressway, Park Road, I.J.P. Road, and
+Srinagar Highway) using step-level road geometry, forward-direction matching,
+and seat-gated co-rider pickup/dropoff.
+
+1.2 Problem Statement
+Daily commuters in Rawalpindi and Islamabad face three persistent challenges:
+  a) High Commute Costs: Solo ride-hailing fares are expensive for daily
+     university students and office workers.
+  b) Uncoordinated Carpooling: Informal carpooling lacks route verification,
+     gender preferences, fare transparency, real-time GPS tracking, and safety
+     accountability.
+  c) Fragmented Safety & Operations: Commuters and administrators lack live
+     emergency SOS tracking, verified driver onboarding, and transparent
+     digital/cash settlement.
+
+1.3 Project Objectives
+  1. Deliver an affordable, corridor-matched shared commute platform with a
+     transparent fare formula (Base PKR 30 + PKR 22/km; Minimum PKR 80) and
+     multi-seat discounts.
+  2. Provide a resilient Dual-Provider Mapping & Geo Engine using Google Maps
+     Platform (Primary) with seamless automatic failover to Leaflet /
+     OpenStreetMap / Nominatim / OSRM (Secondary).
+  3. Enforce strict Twin-City operational boundaries (Rawalpindi/Islamabad
+     geofence: 33.42-33.79 deg N, 72.75-73.38 deg E) while allowing Pakistan-wide
+     place search suggestions.
+  4. Ensure rider safety via 4-digit ride verification PINs, gender preference
+     filters, live GPS streaming over SignalR, and an Admin SOS Command Center.
+  5. Empower administrators with a real-time Operations Control Center,
+     wallet commission management (5% platform fee), EasyPaisa top-up
+     verification, and role-based Sub-Admin governance (up to 10 Sub-Admins).
+
+
+================================================================================
+2. TARGET AUDIENCE (USERS & ROLES)
+================================================================================
+
+2.1 Passenger (/app/...)
+  - Profile: University students (e.g., COMSATS, NUST), office commuters, and
+    daily travelers in Rawalpindi and Islamabad.
+  - Primary Goals: Search pickup/dropoff locations quickly, compare nearby
+    corridor-matched drivers within a 6 km radius, book 1-4 seats with
+    optional gender preference, track the driver live on the map, and trigger
+    SOS if needed.
+
+2.2 Driver (/driver/...)
+  - Profile: Verified private vehicle owners commuting daily along Twin-City
+    corridors who want to offset fuel and maintenance costs.
+  - Primary Goals: Set an Active Route Corridor (Pick, Drop, optional Via-Stop,
+    and Via Road), toggle Online/Offline availability, receive seat-gated
+    intermediate ride requests, manage multi-rider pickup/dropoff manifests,
+    track 5% commission wallet deductions, and top up via EasyPaisa receipts.
+
+2.3 Super Admin & Sub-Admins (/admin/...)
+  - Profile: Platform operations team (1 Super Admin + up to 10 module-scoped
+    Sub-Admins).
+  - Primary Goals: Monitor live fleet operations on a multi-layer map, triage
+    and resolve live SOS emergencies, approve driver applications and EasyPaisa
+    wallet top-ups, inspect ride disputes, configure system-wide fares and
+    Google Maps API keys, and audit platform activity.
+
+
+================================================================================
+3. USER STORIES / USE CASES
+================================================================================
+
+3.1 Passenger Use Cases
+  - US-P1: As a Passenger, I can tap "Current location" or "Where to?" in the
+    bottom sheet and see instant character-by-character autocomplete
+    suggestions (from 1st keystroke) across Pakistan, so I can select my
+    pickup and dropoff quickly.
+  - US-P2: As a Passenger, I receive a clear geofence notice if I attempt to
+    book a ride outside Rawalpindi/Islamabad.
+  - US-P3: As a Passenger, I can choose Seats Required (1-4), Gender
+    Preference (Any, MaleOnly, FemaleOnly), and Payment Method (Cash or
+    Online), and view the live estimated fare before dispatching.
+  - US-P4: As a Passenger, I can watch a 6 km live dispatch radar search for
+    matching drivers and track my assigned driver's moving car marker, ETA,
+    and route polyline in real time.
+  - US-P5: As a Passenger, I can verify my ride using a 4-digit PIN, add an
+    intermediate stop, share my live trip link, chat with my driver, and
+    trigger an immediate SOS alert with my reverse-geocoded street address.
+
+3.2 Driver Use Cases
+  - US-D1: As a Driver, I can toggle Online/Offline and edit my Active Route
+    Corridor (Pick, Drop, optional Via-Stop, Via Road, and available seats)
+    with 1-character autocomplete.
+  - US-D2: As a Driver, I receive real-time seat-gated pop-up offers for
+    passengers whose pickup and dropoff fall within 1.8 km of my road
+    corridor in the forward direction (e.g., Khana Pul -> Chandni Chowk /
+    6th Road).
+  - US-D3: As a Driver, I can manage an active trip step-by-step (Mark
+    Arrived -> Start Trip -> Complete Trip), view live passenger GPS pins and
+    co-rider stops on the map, and rate the passenger.
+  - US-D4: As a Driver, I can view my wallet balance (PKR 200 initial bonus,
+    5% commission per completed ride) and upload an EasyPaisa top-up receipt
+    (< 5 MB) for Admin approval.
+
+3.3 Admin Use Cases
+  - US-A1: As an Admin, I can view all online drivers, active ride corridors,
+    and 6 km passenger search circles on the Live Operations map.
+  - US-A2: As an Admin, I receive real-time SOS alerts with pulsing beacons,
+    live GPS coordinates, reverse-geocoded street addresses, vehicle/driver
+    dossiers, and can Acknowledge or Resolve incidents.
+  - US-A3: As an Admin, I can update system fares, EasyPaisa receiving details,
+    and the Google Maps Demo API Key from System Settings without redeploying,
+    and test/reset the map engine live.
+  - US-A4: As a Super Admin, I can create and manage up to 10 Sub-Admins with
+    granular module permissions.
+
+
+================================================================================
+4. FUNCTIONAL REQUIREMENTS (CORE FEATURES)
+================================================================================
+
+4.1 Authentication, Authorization & RBAC
+  - JWT Bearer authentication with refresh tokens and role-based claims
+    (Passenger, Driver, Admin).
+  - Strict backend endpoint protection using [Authorize], role policies, and
+    [RequireAdminModule("...")] for Sub-Admin module isolation.
+
+4.2 Dual-Provider Mapping & Auto-Failover Engine
+  - Primary Provider: Google Maps JavaScript SDK (libraries=places,geometry),
+    Places AutocompleteService + PlacesService.getDetails, Geocoder, and
+    DirectionsService.
+  - Automatic Failover (Google Maps -> Leaflet): MapProviderService switches
+    automatically to Leaflet + OpenStreetMap + Nominatim + OSRM with zero user
+    disruption upon:
+      * window.gm_authFailure or API statuses OVER_QUERY_LIMIT,
+        REQUEST_DENIED, INVALID_REQUEST, HTTP 403 / 429.
+      * Script load failure (onerror) or > 4000ms initialization timeout.
+      * Runtime Places/Directions exceptions.
+  - Reusable <app-unified-map> component supporting pickup/dropoff/stop/car/
+    passenger/SOS markers, solid & dashed polylines, 6 km radar circles,
+    fitBounds(), recenter(), panTo(), and ResizeObserver invalidation.
+
+4.3 Location Search, Geofencing & Step-Level Corridor Matching
+  - 1-character incremental search (minLength = 1, 150ms debounce, RxJS
+    switchMap) biased to Rawalpindi/Islamabad (30 km radius) with country: 'pk'
+    coverage and enriched local fallback index.
+  - ServiceAreaValidator enforcing Rawalpindi/Islamabad booking boundaries
+    (33.42-33.79 deg N, 72.75-73.38 deg E).
+  - Step-level polyline decoding (Google legs[].steps[].polyline / OSRM full
+    GeoJSON) paired with RouteCorridorMatcher (1.8 km perpendicular corridor
+    buffer, forward-direction check idxPickup < idxDropoff).
+
+4.4 Live Dispatch, Ride Lifecycle & Real-Time SignalR Sync
+  - LiveDispatchService matching passengers within 6.0 km radius with 30s
+    driver offer timeouts.
+  - Ride lifecycle states: Confirmed -> DriverArrived -> InProgress ->
+    Completed / Cancelled, backed by RideHistories audit trail and 4-digit PIN.
+  - SignalR Hub (/hubs/ride) streaming driver GPS every 2-3 seconds,
+    passenger live location sharing, corridor updates, seat availability,
+    chat messages, and SOS alerts.
+
+4.5 Payments, Wallets & EasyPaisa Receipts
+  - Transparent fare calculation (Base PKR 30 + PKR 22/km; Min PKR 80).
+  - Cash and Online payment support; 5% driver wallet commission deduction.
+  - EasyPaisa wallet top-up submission with receipt image upload (< 5 MB) and
+    Admin verification workflow.
+
+4.6 Safety & SOS Command Center
+  - One-tap immediate SOS trigger capturing live GPS coordinates, accuracy,
+    and reverse-geocoded street address, followed by periodic GPS pings.
+  - Admin SOS Command Center (/admin/sos) with live incident map, pulsing
+    emergency beacons, caller/driver phone links, and triage workflow.
+
+
+================================================================================
+5. NON-FUNCTIONAL REQUIREMENTS
+================================================================================
+
+5.1 Performance & Responsiveness
+  - Lazy-loaded standalone Angular components for fast initial bundle load.
+  - 150ms debounced location autocomplete with stale request cancellation.
+  - Live GPS location updates streamed every 2-3 seconds over WebSockets
+    (SignalR) without full-page reloads.
+  - Responsive mobile-first layout (min 44px touch targets for pill buttons,
+    zero horizontal overflow on 360px+ viewports).
+
+5.2 Reliability & Resilience
+  - Automatic 4000ms timeout and instant fallback from Google Maps to Leaflet/
+    Nominatim/OSRM ensures zero dead screens or broken inputs under quota or
+    network failures.
+  - ResizeObserver map invalidation prevents blank or clipped maps inside
+    animated bottom sheets and split drawers.
+
+5.3 Security & Data Integrity
+  - Password hashing, short-lived JWT access tokens, and refresh token
+    rotation.
+  - Strict role and module-level authorization on all API endpoints.
+  - Masked Google Maps API key display in Admin System Settings (editable only
+    in explicit Edit mode).
+  - File upload size validation (< 5 MB) for EasyPaisa receipts.
+
+5.4 Usability & UI Standards
+  - 100% English UI with consistent sentence case.
+  - Cohesive Emerald Green (#12B76A) brand identity with glassmorphic cards
+    and 20px SVG icons (no emojis in production UI).
+
+
+================================================================================
+6. UI/UX WIREFRAMES & DESIGN FLOW
+================================================================================
+
+6.1 Passenger Journey Flow
+  [Login / Signup]
+        |
+        v
+  [Find a Ride (/app/find-ride)]
+   |-- Full-screen <app-unified-map> (circular Back & GPS Recenter buttons)
+   |-- Bottom Sheet (Home): "Current location" | "Where to?" | Recent places
+   |-- Bottom Sheet (Booking): Inline searchable Pickup & Destination rows
+   |     -> Live 1-char autocomplete dropdown
+   |     -> Seats (1-4) | Gender Preference | Payment (Cash / Online)
+   |     -> [Search Rides / Request Seat]
+   v
+  [6 km Live Dispatch Radar] ---> [Driver Accepted: Live Tracking Sheet]
+                                   |-- Moving Car Marker + Route Polyline
+                                   |-- 4-Digit PIN | Chat | Call | Add Stop
+                                   |-- Safety / Immediate SOS Trigger
+                                   v
+                                 [Trip Completed & Rating]
+
+6.2 Driver Journey Flow
+  [Login / Driver Onboarding & Verification]
+        |
+        v
+  [Ride Requests (/driver/requests)]
+   |-- Top Bar: Menu | [Offline / Online] Toggle | [SOS]
+   |-- Active Route Corridor Card (View / Inline Edit: Pick, Drop, Via Stop,
+   |     Via Road compact dropdown, Seats stepper)
+   |-- Seat-Gated Incoming Ride Pop-up + Ride Preference Feed (Mobile 2-row
+   |     cards with full-width Accept button)
+        |
+        v (Accept Ride)
+  [Active Trip (/driver/active-ride)]
+   |-- <app-unified-map> (Pickup, Dropoff, Co-rider Stops, Live Passenger GPS)
+   |-- Stepper Actions: [Mark Arrived] -> [Start Trip] -> [Complete Trip]
+   |-- 2-3s GPS Streaming via SignalR + Rating Modal
+
+6.3 Admin Control Center Flow
+  [Admin Login]
+        |
+        v
+  [Live Operations (/admin/operations)]
+   |-- Real-time KPIs (Online Drivers, Active Rides, Revenue, Open SOS)
+   |-- Multi-layer Fleet Map (<app-unified-map> with 6 km radar circles)
+   |-- Live Activity Ticker
+        |
+        +--> [SOS Command Center (/admin/sos)] -> Live Beacon Map & Triage
+        +--> [Rides / Drivers / Passengers / Wallets / Verification]
+        +--> [System Settings (/admin/settings)] -> Fares, EasyPaisa, Map Engine
+
+
+================================================================================
+7. TECH STACK & APIS
+================================================================================
+
+7.1 Frontend & Mobile
+  - Framework       : Angular 20 (Standalone Components, Signals, Lazy Routes)
+  - Mobile UI/Shell : Ionic Angular 8 + Capacitor 7 (Android APK build target)
+  - Language/State  : TypeScript 5.9, RxJS 7.8
+  - Real-Time       : @microsoft/signalr 8.x
+  - Visualization   : Chart.js 4.6, jsPDF 4.2 + jspdf-autotable
+
+7.2 Backend & Database
+  - Framework       : ASP.NET Core (.NET 8.0) Web API (Clean Architecture:
+                      Domain, Application, Persistence, Infrastructure, API)
+  - Data Layer      : Entity Framework Core (InMemory Query Store) synced with
+                      MongoDB (MongoStore)
+  - Auth & Security : JWT Bearer Authentication, Role & Module Policies
+  - Real-Time       : ASP.NET Core SignalR (RideHub at /hubs/ride)
+  - Logging/Docs    : Serilog, Swagger / OpenAPI, API Versioning (v1)
+
+7.3 Mapping, Geocoding & Routing APIs
+  - Primary         : Google Maps Platform JS SDK (Maps, Places Autocomplete,
+                      Places Details, Geocoder, DirectionsService, Geometry)
+  - Secondary       : Leaflet 1.9.4 + OpenStreetMap Tiles + Nominatim Search/
+                      Reverse Geocode + OSRM Driving Route API
+
+
+================================================================================
+8. OUT OF SCOPE (CURRENT VERSION EXCLUSIONS)
+================================================================================
+
+To ensure timely FYP delivery and operational stability, the following items
+are explicitly out of scope for v1.0:
+  1. Inter-city / nationwide ride booking outside Rawalpindi & Islamabad
+     (search is Pakistan-wide, but booking is geofenced to Twin Cities).
+  2. Automated banking/card payment gateway charges (PCI-DSS card processing;
+     v1.0 uses Cash and EasyPaisa manual receipt verification).
+  3. Scheduled/advance multi-day recurring bookings (disabled by default in
+     favor of real-time on-demand corridor dispatch).
+  4. Native iOS App Store distribution (Android Capacitor APK + Web PWA are
+     supported in v1.0).
+  5. Automated dynamic surge pricing ML models (v1.0 uses transparent Admin-
+     configured Base + Per-Km + Minimum fare rules).
+
+================================================================================
+END OF DOCUMENT
+================================================================================

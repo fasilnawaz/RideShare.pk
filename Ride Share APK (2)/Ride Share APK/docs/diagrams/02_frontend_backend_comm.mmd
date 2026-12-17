@@ -1,0 +1,13 @@
+%% 2. Frontend and Backend Communication
+sequenceDiagram
+    participant UI as Angular Component
+    participant INT as AuthInterceptor
+    participant API as .NET 8 Controller
+    participant DB as MongoStore + EF Core
+    UI->>INT: HTTP Request (/api/v1/...)
+    INT->>API: Attach Bearer JWT Token
+    API->>API: [Authorize] Role Policy Check
+    API->>DB: LINQ Query / SaveChangesAsync()
+    DB-->>API: Persist to MongoDB + Memory
+    API-->>INT: ApiResponse<T> (JSON)
+    INT-->>UI: Update Angular Signals

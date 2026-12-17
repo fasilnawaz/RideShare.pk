@@ -1,0 +1,8 @@
+%% 14. Notification Workflow
+flowchart LR
+    A["System Event (Match, Arrival, SOS, TopUp)"] --> B["NotificationService.CreateForUserAsync()"]
+    B --> C["Save AppNotification in DB (IsRead = false)"]
+    C --> D["IRideRealtimeNotifier.NotifyUserAsync()"]
+    D --> E{"User Online on SignalR?"}
+    E -- "Yes" --> F["Instant Toast + Unread Count +1"]
+    E -- "No (Offline)" --> G["Stored in DB; Loaded on Next Login / Reconnect"]

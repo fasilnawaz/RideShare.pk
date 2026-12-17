@@ -1,0 +1,13 @@
+%% 13. Chat and Messaging Workflow
+sequenceDiagram
+    participant S as Sender (Driver/Passenger)
+    participant API as ChatsController + ChatService
+    participant DB as ChatMessages + Notifications
+    participant HUB as RideHub
+    participant R as Receiver
+    S->>API: POST /api/v1/chats/{rideId}
+    API->>API: Verify RideParticipant + Co-Rider 3-Msg Rule
+    API->>DB: Save ChatMessage (SentAt UTC)
+    API->>HUB: Broadcast "ReceiveChatMessage" to Ride_{id}
+    HUB-->>R: Live Message + Unread Badge Update
+    API->>DB: Save AppNotification if Recipient Needs Alert

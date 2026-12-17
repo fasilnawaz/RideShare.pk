@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RideShare.pk — Fresh Windows PC Setup Guide (CMD)</title>
+  <style>
+    :root {
+      --primary: #12b76a;
+      --primary-dark: #0d9f6e;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: rgba(15, 23, 42, 0.09);
+      --bg: linear-gradient(160deg, #e8faf3 0%, #e0f2fe 45%, #f0fdf4 100%);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      min-height: 100vh;
+      padding: 24px 16px 48px;
+      line-height: 1.55;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .header {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.07);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .logo {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      font-size: 24px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    h1 { margin: 0; font-size: 1.5rem; }
+    .sub { margin: 4px 0 0; color: var(--muted); font-size: 0.95rem; }
+    .card {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+      margin-bottom: 18px;
+    }
+    .step-badge {
+      display: inline-block;
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    h2 { margin: 4px 0 10px; font-size: 1.2rem; }
+    p { margin: 0 0 12px; color: var(--muted); }
+    .cmd-box {
+      position: relative;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 12px;
+      padding: 14px 86px 14px 16px;
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 0.88rem;
+      overflow-x: auto;
+      margin: 10px 0 14px;
+      white-space: pre;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: var(--primary-dark); }
+    .note {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      margin-top: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.9rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { background: #f8fafc; font-weight: 700; }
+    code.inline {
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-family: Consolas, monospace;
+      font-size: 0.86rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="logo">R</div>
+      <div>
+        <h1>RideShare.pk — Fresh Windows PC Setup Guide (CMD)</h1>
+        <p class="sub">Complete Database (MongoDB), Backend (.NET 8 API), and Frontend (Angular 20) setup from scratch using Windows Command Prompt (CMD).</p>
+      </div>
+    </div>
+
+    <!-- STEP 1 -->
+    <div class="card">
+      <span class="step-badge">STEP 1 — INSTALL PREREQUISITES (EMPTY PC)</span>
+      <h2>Install .NET 8 SDK, Node.js LTS, and MongoDB via CMD</h2>
+      <p>Open <strong>Command Prompt (CMD) as Administrator</strong> and run these commands one by one to install all required software on a blank Windows machine:</p>
+      <div class="cmd-box"><button class="copy-btn" onclick="copyCmd(this)">Copy</button>winget install Microsoft.DotNet.SDK.8 --accept-package-agreements --accept-source-agreements
+winget install OpenJS.NodeJS.LTS --accept-package-agreements --accept-source-agreements
+winget install MongoDB.Server --accept-package-agreements --accept-source-agreements</div>
+      <div class="note">
+        <strong>Important:</strong> After installation finishes, <strong>close CMD and open a fresh CMD window</strong> so <code class="inline">dotnet</code>, <code class="inline">node</code>, and <code class="inline">npm</code> are loaded in PATH.
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="card">
+      <span class="step-badge">STEP 2 — VERIFY TOOLS &amp; DATABASE SERVICE</span>
+      <h2>Verify Versions and Start MongoDB Database (Port 27017)</h2>
+      <p>In your new CMD window, verify everything is installed and ensure the MongoDB Windows service is running:</p>
+      <div class="cmd-box"><button class="copy-btn" onclick="copyCmd(this)">Copy</button>dotnet --version
+node -v
+npm -v
+net start MongoDB</div>
+      <p>If MongoDB says <em>"The requested service has already been started"</em>, your database is ready on <code class="inline">mongodb://localhost:27017</code> (<code class="inline">RideSharingDb</code> is auto-created &amp; seeded when the backend starts).</p>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="card">
+      <span class="step-badge">STEP 3 — BACKEND (.NET 8 API — PORT 5245)</span>
+      <h2>Restore, Build &amp; Run Backend API</h2>
+      <p>Copy your project folder (e.g., <code class="inline">C:\RideShare</code>) to the new PC. Open <strong>CMD #1</strong> inside the project folder and run:</p>
+      <div class="cmd-box"><button class="copy-btn" onclick="copyCmd(this)">Copy</button>cd /d "C:\RideShare"
+dotnet restore "RideSharing.sln"
+dotnet build "src\RideSharing.API\RideSharing.API.csproj"
+cd "src\RideSharing.API"
+dotnet run --urls "http://0.0.0.0:5245"</div>
+      <p>Wait until you see: <code class="inline">RideSharing API is ready (corridor matching + payments wired).</code> Leave <strong>CMD #1</strong> open.</p>
+      <div class="note">
+        Verify backend in browser: <code class="inline">http://localhost:5245/swagger/index.html</code>
+      </div>
+    </div>
+
+    <!-- STEP 4 -->
+    <div class="card">
+      <span class="step-badge">STEP 4 — FRONTEND (ANGULAR 20 — PORT 4200)</span>
+      <h2>Install npm Packages &amp; Run Frontend</h2>
+      <p>Open a second <strong>CMD #2</strong> inside the project folder and run:</p>
+      <div class="cmd-box"><button class="copy-btn" onclick="copyCmd(this)">Copy</button>cd /d "C:\RideShare\RideSharing.Web"
+npm install
+npx ng serve --host 0.0.0.0 --port 4200</div>
+      <p>Wait until Angular finishes compiling (<code class="inline">Local: http://localhost:4200/</code>). Leave <strong>CMD #2</strong> open.</p>
+    </div>
+
+    <!-- STEP 5 -->
+    <div class="card">
+      <span class="step-badge">STEP 5 — OPTIONAL: SINGLE-COMMAND LAUNCHER</span>
+      <h2>Quick Start Commands (Every Time After Setup)</h2>
+      <p>Once Step 1–4 have been completed once, next time you only need these two CMD commands:</p>
+      <div class="cmd-box"><button class="copy-btn" onclick="copyCmd(this)">Copy</button>REM Terminal 1 (Backend):
+cd /d "C:\RideShare\src\RideSharing.API" &amp;&amp; dotnet run --urls "http://0.0.0.0:5245"
+
+REM Terminal 2 (Frontend):
+cd /d "C:\RideShare\RideSharing.Web" &amp;&amp; npx ng serve --host 0.0.0.0 --port 4200</div>
+    </div>
+
+    <!-- STEP 6 -->
+    <div class="card">
+      <span class="step-badge">STEP 6 — OPEN APP &amp; TEST CREDENTIALS</span>
+      <h2>Login Credentials (Auto-Seeded in MongoDB)</h2>
+      <p>Open <code class="inline">http://localhost:4200</code> in Chrome or Edge and sign in with any role:</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Role</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Password</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Super Admin</strong></td>
+            <td><code class="inline">admin@rideshare.pk</code></td>
+            <td>—</td>
+            <td><code class="inline">Admin@123</code></td>
+          </tr>
+          <tr>
+            <td><strong>Sub-Admin (Ops)</strong></td>
+            <td><code class="inline">opsadmin@rideshare.pk</code></td>
+            <td><code class="inline">03009990001</code></td>
+            <td><code class="inline">Admin@123</code></td>
+          </tr>
+          <tr>
+            <td><strong>Support Agent</strong></td>
+            <td><code class="inline">support@rideshare.pk</code></td>
+            <td><code class="inline">03009990002</code></td>
+            <td><code class="inline">Admin@123</code></td>
+          </tr>
+          <tr>
+            <td><strong>Driver (Kamil Khan)</strong></td>
+            <td><code class="inline">kamil@rideshare.pk</code></td>
+            <td><code class="inline">03001234565</code></td>
+            <td><code class="inline">Driver@123</code></td>
+          </tr>
+          <tr>
+            <td><strong>Passenger (Fatima Noor)</strong></td>
+            <td><code class="inline">passenger@rideshare.pk</code></td>
+            <td>—</td>
+            <td><code class="inline">Passenger@123</code></td>
+          </tr>
+          <tr>
+            <td><strong>Passenger (Ali Raza)</strong></td>
+            <td><code class="inline">ali.passenger@rideshare.pk</code></td>
+            <td>—</td>
+            <td><code class="inline">Passenger@123</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    function copyCmd(btn) {
+      const box = btn.parentElement;
+      const text = box.innerText.replace(/^Copy\s*\n?/, '').trim();
+      navigator.clipboard.writeText(text).then(() => {
+        btn.textContent = 'Copied!';
+        setTimeout(() => btn.textContent = 'Copy', 1500);
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,913 @@
+<USER_REQUEST>
+You are a senior full-stack developer on RideShare.pk.
+Fix all issues below and add seed data. Every fix must be 
+fully functional. Read each section carefully.
+
+════════════════════════════════════════════════════════
+FIX 1 — LOGOUT BUTTON (top bar usability)
+════════════════════════════════════════════════════════
+
+File: app-shell.component.ts
+
+CURRENT PROBLEM:
+  Logout button in top-right corner is not visible/usable.
+  It appears as plain text floating awkwardly.
+
+FIX:
+  Style the Logout button properly:
+  
+  <button class="logout-btn" (click)="logout()">
+    Logout
+  </button>
+  
+  CSS:
+    .logout-btn {
+      background: transparent;
+      border: 1.5px solid #e5e7eb;
+      color: #374151;
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      min-height: 36px;
+    }
+    .logout-btn:hover {
+      background: #fee2e2;
+      border-color: #fca5a5;
+      color: #dc2626;
+    }
+
+  Top bar right section layout (left to right):
+    1. Role pill ("Passenger" / "Driver")
+    2. Live dot + "Live" text
+    3. SOS button (red pill)
+    4. Bell icon (with badge)
+    5. Avatar circle (initials + name below)
+    6. Logout button (outlined pill)
+  
+  On mobile (screen < 768px):
+    Avatar + name: hide name, show only avatar circle
+    Logout: show as icon only (→ arrow icon)
+    Use gap: 8px between all items
+    
+  Top bar must not overflow or wrap on any screen size.
+  Use: display: flex; align-items: center; gap: 10px;
+       flex-shrink: 0; on each item
+
+════════════════════════════════════════════════════════
+FIX 2 — TOP BAR BUTTONS: General usability fix
+════════════════════════════════════════════════════════
+
+File: app-shell.component.ts
+
+Fix ALL top bar elements:
+
+1. Role pill ("Passenger" / "Driver"):
+   Style:
+     background: #f0fdf4
+     color: #15803d
+     border: 1px solid #bbf7d0
+     border-radius: 999px
+     padding: 4px 12px
+     font-size: 12px
+     font-weight: 600
+     letter-spacing: 0.3px
+
+2. Live dot:
+   Style:
+     display: flex; align-items: center; gap: 5px
+     Font size: 12px; color: #6b7280
+   Green dot:
+     width: 8px; height: 8px; border-radius: 50%
+     background: #12b76a
+     animation: pulse-green 2s infinite
+
+3. SOS button:
+   Style:
+     background: linear-gradient(135deg, #ef4444, #dc2626)
+     color: white
+     border: none
+     border-radius: 999px
+     padding: 6px 14px
+     font-size: 13px
+     font-weight: 700
+     cursor: pointer
+     display: flex; align-items: center; gap: 5px
+     min-height: 36px
+     box-shadow: 0 2px 8px rgba(220,38,38,0.3)
+
+4. Bell icon button:
+   Style:
+     background: transparent
+     border: none
+     cursor: pointer
+     position: relative
+     padding: 6px
+     border-radius: 50%
+     width: 36px; height: 36px
+     display: flex; align-items: center; 
+     justify-content: center
+   Badge:
+     position: absolute; top: 0; right: 0
+     background: #ef4444; color: white
+     border-radius: 50%
+     width: 16px; height: 16px
+     font-size: 9px; font-weight: 700
+     display: flex; align-items: center; 
+     justify-content: center
+
+5. Avatar circle:
+   Style:
+     width: 36px; height: 36px
+     border-radius: 50%
+     background: #12b76a
+     color: white
+     font-weight: 600; font-size: 13px
+     display: flex; align-items: center; 
+     justify-content: center
+     cursor: pointer
+     flex-shrink: 0
+
+════════════════════════════════════════════════════════
+FIX 3 — MY RIDES: Seed dummy history data
+════════════════════════════════════════════════════════
+
+──────────────────────────────────────────────
+3A. Backend seed data
+──────────────────────────────────────────────
+
+BACKEND:
+  Create a seed method or admin endpoint:
+    POST /api/v1/admin/seed/rides
+    (or run as startup seed for development)
+  
+  For the test passenger (Fatima), seed these completed rides:
+  
+  Ride 1:
+    Status: Completed
+    Date: 3 days ago
+    Source: Faizabad Interchange, Islamabad
+    Destination: F-10 Markaz, Islamabad
+    Distance: 7.6 km
+    Driver: Muhammad Ali (Car, ABC-1234)
+    Seats: 1
+    Fare: PKR 187
+    PaymentMethod: Cash
+    PaymentStatus: Completed
+    PassengerRating: 4
+  
+  Ride 2:
+    Status: Completed
+    Date: 5 days ago
+    Source: I-8 Markaz, Islamabad
+    Destination: Blue Area, Islamabad
+    Distance: 5.2 km
+    Driver: Ahmad Hassan (Bike, LHR-567)
+    Seats: 1
+    Fare: PKR 144
+    PaymentMethod: MockWallet
+    PaymentStatus: Completed
+    PassengerRating: 5
+  
+  Ride 3:
+    Status: Cancelled
+    Date: 7 days ago
+    Source: Saddar, Rawalpindi
+    Destination: Secretariat, Islamabad
+    Distance: 11.3 km
+    Driver: Bilal Shah (Car, ISB-890)
+    Seats: 2
+    Fare: PKR 0 (cancelled)
+    PaymentMethod: Cash
+    PaymentStatus: Cancelled
+    PassengerRating: null
+  
+  Ride 4:
+    Status: Completed
+    Date: 10 days ago
+    Source: G-11/4, Islamabad
+    Destination: COMSATS University, Islamabad
+    Distance: 3.8 km
+    Driver: Sara Ahmed (Car, RWP-234)
+    Seats: 1
+    Fare: PKR 118
+    PaymentMethod: Cash
+    PaymentStatus: Completed
+    PassengerRating: 3
+
+──────────────────────────────────────────────
+3B. Frontend — My Rides list (ride cards)
+──────────────────────────────────────────────
+
+File: rides-list.component.ts
+
+Each ride card in "History" tab:
+  ┌──────────────────────────────────────────────────┐
+  │ ✓ Completed         Mon 3 Nov · 08:15 AM         │
+  │ 📍 Faizabad → F-10 Markaz · 7.6 km             │
+  │ 🚗 Muhammad Ali · Car (ABC-1234)                │
+  │ ⭐ You rated: 4/5     💵 Cash · PKR 187         │
+  │                              [View details →]   │
+  └──────────────────────────────────────────────────┘
+
+Cancelled ride card:
+  ┌──────────────────────────────────────────────────┐
+  │ ✗ Cancelled         7 days ago                   │
+  │ 📍 Saddar → Secretariat · 11.3 km              │
+  │ 🚗 Bilal Shah · Car (ISB-890)                   │
+  │                              [View details →]   │
+  └──────────────────────────────────────────────────┘
+
+Tabs:
+  "All" — shows all rides (default)
+  "Active" — shows Confirmed/InProgress rides
+  "History" — shows Completed + Cancelled rides
+
+After passenger books a NEW ride:
+  Navigate to /app/rides/lifecycle
+  New ride appears at TOP of "Active" tab immediately
+  Status: "Requested" with pending badge (amber)
+  
+  Real-time update via SignalR:
+    When driver accepts → status changes to "Confirmed"
+    No page refresh needed
+
+════════════════════════════════════════════════════════
+FIX 4 — FIND A RIDE: Distance + seat-based fare
+════════════════════════════════════════════════════════
+
+──────────────────────────────────────────────
+4A. Fare calculation logic (complete rewrite)
+──────────────────────────────────────────────
+
+BACKEND: PaymentService.cs + FareSettings
+
+  Current fare formula (WRONG): flat rate
+  
+  New fare formula:
+  
+  TOTAL ROUTE FARE:
+    routeFare = baseFare + (totalDistanceKm × pricePerKm)
+    if routeFare < minimumFare → routeFare = minimumFare
+  
+  PER-PASSENGER FARE (this is the key logic):
+    
+    Each passenger pays based on THEIR distance traveled
+    (from their pickup point to their dropoff point),
+    NOT total route distance.
+    
+    passengerDistanceKm = Haversine(passengerPickup, 
+                                     passengerDropoff)
+    passengerFare = baseFare + (passengerDistanceKm × pricePerKm)
+    if passengerFare < minimumFare → passengerFare = minimumFare
+    
+    SEAT DISCOUNT: more passengers = lower cost per person
+    seatsDiscount = 1 - (0.1 × (totalSeatsInCar - 1))
+    // 1 seat = no discount
+    // 2 seats = 10% discount per person
+    // 3 seats = 20% discount per person
+    // 4 seats = 30% discount per person
+    // minimum discount cap: 30%
+    
+    finalPassengerFare = passengerFare × seatsDiscount
+    
+    Example:
+      Faizabad → PWD = 100 PKR (8 km, full route)
+      Passenger 1 boards Faizabad (8 km) = PKR 100
+      Passenger 2 boards Khanna Pull (6 km) = PKR 80
+      Passenger 3 boards near I-8 (3 km) = PKR 55
+      (each gets seat discount based on total occupancy)
+  
+  Fare estimate endpoint:
+    GET /api/v1/payments/estimate
+    Params: 
+      sourceLat, sourceLng (passenger pickup)
+      destLat, destLng (passenger destination)
+      seats (number of seats requested)
+      totalSeatsInCar (from driver's route/vehicle)
+    
+    Returns:
+      {
+        distanceKm: 7.6,
+        baseFare: 50,
+        pricePerKm: 18,
+        calculatedFare: 187,
+        seatsDiscount: 10,  // percentage
+        finalFare: 168,
+        estimatedMin: 155,  // -8%
+        estimatedMax: 182,  // +8%
+        breakdown: "PKR 50 base + 7.6km × PKR18 = PKR187, 
+                    10% seat discount = PKR168"
+      }
+
+──────────────────────────────────────────────
+4B. Frontend fare display (Find a Ride)
+──────────────────────────────────────────────
+
+File: find-ride.component.ts
+
+  When source + destination both set:
+    Auto-call GET /api/v1/payments/estimate
+    
+    Show fare bar below payment method:
+    
+    ┌─────────────────────────────────────────────────┐
+    │ Estimated fare: PKR 155–182    7.6 km route     │
+    │ Base PKR 50 + 7.6km × PKR18, 10% seat discount │
+    └─────────────────────────────────────────────────┘
+    
+    Style: light grey bg, 13px font, two lines
+    Loading: "Calculating fare..." with spinner
+
+  When SEATS changed (+ or - buttons):
+    Re-call estimate API with new seats count
+    Fare updates automatically
+    
+    Show dynamic update:
+      1 seat: "PKR 187 (no discount)"
+      2 seats: "PKR 168 (10% seat discount)"
+      3 seats: "PKR 150 (20% seat discount)"
+      4 seats: "PKR 131 (30% seat discount)"
+    
+    Fare DECREASES as seats increase (carpooling benefit)
+    Show green arrow down ↓ when fare decreases
+    Show label: "Sharing with more passengers saves you money"
+
+  Seats +/- buttons:
+    Current: basic +/- with number
+    
+    Fix styling:
+      Minus button: circle, grey bg, "-" text, 36px×36px
+      Number: bold 18px, min-width 32px, center
+      Plus button: circle, green bg, "+" text, 36px×36px
+      
+      Min seats: 1 (cannot go below)
+      Max seats: limited by what driver offers
+      
+      On decrease to 1: minus button disabled (grey)
+      On reach max: plus button disabled (grey)
+
+════════════════════════════════════════════════════════
+FIX 5 — BOOKING FLOW: Ride appears in My Rides
+════════════════════════════════════════════════════════
+
+File: find-ride.component.ts + rides-list.component.ts
+
+CURRENT PROBLEM:
+  After booking a ride, it does NOT appear in My Rides.
+
+FIX:
+  After successful POST /api/v1/ride-requests:
+    
+    Step 1: Show success screen/modal:
+      ┌────────────────────────────────────────────┐
+      │  ✓ Ride requested!                         │
+      │                                            │
+      │  Faizabad → F-10 Markaz                   │
+      │  1 seat · Cash payment                     │
+      │  Estimated: PKR 155–182                    │
+      │                                            │
+      │  Your request has been sent to nearby      │
+      │  drivers. You'll be notified when a        │
+      │  driver accepts.                           │
+      │                                            │
+      │  [View in My Rides]  [Find another]        │
+      └────────────────────────────────────────────┘
+    
+    Step 2: Navigate to /app/rides/lifecycle
+    
+    Step 3: New ride appears at TOP of list:
+      Status: "Requested" (amber badge)
+      Content: source → destination, seats, payment method
+      
+    Step 4: Real-time SignalR updates:
+      When driver accepts → "Confirmed" (green badge)
+      When driver marks arriving → "Driver arriving" (blue)
+      When ride starts → "In progress" (blue pulsing)
+      When completed → "Completed" (green)
+    
+    All updates happen WITHOUT page refresh.
+    SignalR subscription in rides-list component.
+
+════════════════════════════════════════════════════════
+FIX 6 — REMOVE WALLET from passenger dashboard cards
+════════════════════════════════════════════════════════
+
+File: dashboard-home.component.ts (Passenger)
+
+CURRENT PROBLEM:
+  Dashboard shows Wallet card among the top metric cards.
+  Passenger dashboard does NOT need wallet shortcut card.
+
+FIX:
+  For PASSENGER dashboard:
+    Remove the "Wallet" card from top metrics section.
+    
+    Keep only:
+      Card 1: "Find a Ride" → /app/find-ride
+      Card 2: "My Rides" (count) → /app/rides/lifecycle
+    
+    Wallet is accessible from sidebar — not needed as 
+    dashboard card.
+  
+  For DRIVER dashboard:
+    Keep existing cards (Availability, Vehicle, Routes, Rides)
+    Driver dashboard is different — no change needed there.
+
+════════════════════════════════════════════════════════
+FIX 7 — PAYMENTS: Dummy data + proper history
+════════════════════════════════════════════════════════
+
+──────────────────────────────────────────────
+7A. Backend seed payments
+──────────────────────────────────────────────
+
+BACKEND:
+  Seed payment records for Fatima (test passenger):
+  
+  Payment 1:
+    Date: 3 days ago
+    RideId: (linked to Ride 1 from seed)
+    Method: Cash
+    Amount: PKR 187
+    Status: Completed
+    Description: "Faizabad → F-10 Markaz"
+    Driver: Muhammad Ali
+  
+  Payment 2:
+    Date: 5 days ago
+    Method: MockWallet
+    Amount: PKR 144
+    Status: Completed
+    Description: "I-8 Markaz → Blue Area"
+    Driver: Ahmad Hassan
+  
+  Payment 3:
+    Date: 10 days ago
+    Method: Cash
+    Amount: PKR 118
+    Status: Completed
+    Description: "G-11/4 → COMSATS University"
+    Driver: Sara Ahmed
+  
+  Wallet top-up transactions:
+    1: +PKR 2000 (10 days ago, mock deposit)
+    2: +PKR 500  (8 days ago, mock deposit)
+    3: -PKR 144  (5 days ago, wallet payment for ride 2)
+    4: +PKR 1500 (1 day ago, mock deposit)
+    Current balance: PKR 3856
+
+──────────────────────────────────────────────
+7B. Payments page — real data display
+──────────────────────────────────────────────
+
+File: payments.component.ts
+
+  Tab 1 — Overview:
+    Summary cards show REAL totals from API:
+      Total spent: PKR 449 (all time)
+      This month: PKR 331 (Nov 2026)
+      Rides this month: 2
+      Avg per ride: PKR 165
+    
+    Recent activity section shows last 3 payments
+    Each row: date + route + method icon + amount
+    "View all →" goes to Payment History tab
+
+  Tab 2 — Payment History:
+    Full list showing seeded payments
+    Each card:
+    ┌─────────────────────────────────────────────┐
+    │ ✓ Completed         Mon 3 Nov 2026          │
+    │ Faizabad → F-10 Markaz                      │
+    │ Driver: Muhammad Ali    💵 Cash             │
+    │                              PKR 187        │
+    └─────────────────────────────────────────────┘
+  
+  Tab 3 — Wallet:
+    Show balance, top-up form, transaction ledger
+    Transaction ledger shows seeded wallet transactions
+
+════════════════════════════════════════════════════════
+FIX 8 — CHAT: Seed data + message request system
+════════════════════════════════════════════════════════
+
+──────────────────────────────────────────────
+8A. Backend seed chat messages
+──────────────────────────────────────────────
+
+BACKEND:
+  Seed chat conversations for Fatima's completed rides:
+  
+  Chat 1 (linked to Ride 1 — Faizabad → F-10):
+    Driver: Muhammad Ali
+    
+    Messages:
+      Driver → Passenger (3 days ago 07:50 AM):
+        "Assalamu Alaikum, I'm on my way. 
+         I'll be there in about 10 minutes."
+      
+      Passenger → Driver (07:52 AM):
+        "Ok, I'm waiting at the Faizabad 
+         interchange signal."
+      
+      Driver → Passenger (07:58 AM):
+        "I'm almost there, 2 minutes."
+      
+      Passenger → Driver (08:00 AM):
+        "Okay, I can see you! Coming."
+      
+      Driver → Passenger (08:22 AM):
+        "Reached your destination. 
+         Have a good day!"
+  
+  Chat 2 (linked to Ride 2 — I-8 → Blue Area):
+    Driver: Ahmad Hassan
+    
+    Messages:
+      Passenger → Driver (5 days ago 08:05 AM):
+        "Hi, what is your exact location?"
+      
+      Driver → Passenger (08:06 AM):
+        "Near I-8 Chowk, coming from Khanna."
+      
+      Passenger → Driver (08:20 AM):
+        "Thank you for the ride!"
+      
+      Driver → Passenger (08:21 AM):
+        "Welcome! Rate 5 stars please 😊"
+
+──────────────────────────────────────────────
+8B. Chat system: message request for passengers
+──────────────────────────────────────────────
+
+BACKEND:
+  Add MessageRequest system for 
+  passenger-to-passenger chat:
+  
+  New entity: MessageRequest
+    Id (Guid)
+    SenderId (Guid) → User
+    ReceiverId (Guid) → User
+    RideId (Guid)
+    Status: Pending | Accepted | Rejected
+    CreatedAt (DateTime)
+    RespondedAt (DateTime?)
+  
+  Rules:
+    Driver ↔ Passenger: DIRECT messaging (no request needed)
+    Passenger ↔ Passenger (same ride): 
+      FIRST 3 messages allowed freely
+      After 3rd message from one passenger to another:
+        Message is held as "request"
+        Receiver gets notification:
+          "Ahmed wants to chat with you in your 
+           Faizabad ride. Accept or ignore?"
+        Until accepted: further messages from sender blocked
+        "Your message was sent. 
+         Waiting for {name} to accept your chat request."
+    
+    If receiver has restriction enabled in profile:
+      Require chat acceptance from MESSAGE 1
+      (not after 3 messages)
+    
+    API endpoints:
+      POST /api/v1/chat/request/{userId}/{rideId}
+        → Creates or checks message request
+      
+      POST /api/v1/chat/request/{requestId}/accept
+      POST /api/v1/chat/request/{requestId}/reject
+      
+      GET /api/v1/chat/request/pending
+        → List of pending requests for current user
+
+FRONTEND: chat.component.ts
+
+  Chat list (left panel):
+    Shows all rides with active chats
+    Each item: avatar + name + last message preview + time
+    Unread count badge
+    
+    Group by ride:
+      "Faizabad → F-10 (3 Nov)"
+        🚗 Muhammad Ali (driver) — last message
+        👤 Ahmed Raza (passenger) — Request pending
+  
+  Chat window (right panel):
+    
+    Driver chat:
+      Normal chat interface
+      Input box always active
+      Messages shown with time stamps
+      Sent: right-aligned, green bubble
+      Received: left-aligned, grey bubble
+    
+    Passenger-to-passenger:
+      If request pending (waiting for their acceptance):
+        Input disabled
+        Show: "⏳ Chat request sent. 
+                Waiting for {name} to accept."
+      
+      If you have an incoming request:
+        Show banner at top:
+          "Ahmed wants to chat with you"
+          [Accept] [Ignore]
+        After accept: normal chat opens
+      
+      If 3-message limit not reached: normal chat
+      
+      After 3rd message sent:
+        Show: "Your message was sent. 
+               {Name} needs to accept to continue chatting."
+
+  Profile restriction setting:
+    In Profile page → Preferences:
+      Toggle: "Require chat request from passengers"
+        On: anyone must request before first message
+        Off: first 3 messages allowed freely (default)
+
+════════════════════════════════════════════════════════
+FIX 9 — ALERTS: Seed dummy notification data
+════════════════════════════════════════════════════════
+
+BACKEND:
+  Seed notifications for Fatima:
+  
+  Notification 1 (3 days ago — type: RideConfirmed):
+    Title: "Ride confirmed!"
+    Message: "Muhammad Ali has accepted your ride 
+              request. He'll be at Faizabad by 08:00 AM."
+    IsRead: true
+    Icon type: "ride"
+  
+  Notification 2 (3 days ago — type: DriverArriving):
+    Title: "Your driver is arriving"
+    Message: "Muhammad Ali is 2 minutes away 
+              from your pickup point."
+    IsRead: true
+    Icon type: "location"
+  
+  Notification 3 (3 days ago — type: RideCompleted):
+    Title: "Ride completed"
+    Message: "Your ride from Faizabad to F-10 Markaz 
+              is complete. PKR 187 paid. 
+              Rate your experience?"
+    IsRead: true
+    Icon type: "checkmark"
+    ActionUrl: "/app/rides/lifecycle"
+  
+  Notification 4 (5 days ago — type: PaymentConfirmed):
+    Title: "Payment confirmed"
+    Message: "PKR 144 deducted from your wallet 
+              for your ride with Ahmad Hassan."
+    IsRead: true
+    Icon type: "payment"
+  
+  Notification 5 (1 day ago — type: PromoAlert):
+    Title: "Save more on your commute!"
+    Message: "Share your daily Faizabad corridor 
+              with 2+ passengers and save up to 30%. 
+              Book now!"
+    IsRead: false
+    Icon type: "info"
+  
+  Notification 6 (2 hours ago — type: SystemAlert):
+    Title: "New driver in your corridor"
+    Message: "A new verified driver is now available 
+              on the Faizabad → Blue Area corridor."
+    IsRead: false
+    Icon type: "driver"
+
+FRONTEND: notifications.component.ts
+
+  Show seeded notifications in correct tabs:
+    "All (2)" — 2 unread
+    "Rides" tab — notifications 1,2,3
+    "SOS & Safety" tab — empty with proper message
+    
+  Each notification row:
+    Icon (colored by type) + Title + Message preview
+    Time (relative: "3 days ago", "2 hours ago")
+    Unread: white bg with left green border
+    Read: grey bg, no border
+  
+  "Mark all read" button: works, clears badge
+
+════════════════════════════════════════════════════════
+FIX 10 — SAFETY: Fix save issues
+════════════════════════════════════════════════════════
+
+──────────────────────────────────────────────
+10A. Fix "Women-only" preference save
+──────────────────────────────────────────────
+
+File: safety-page.component.ts
+BACKEND: SafetyService.cs + UsersController.cs
+
+CURRENT PROBLEM:
+  "Save Preference" button doesn't work (no feedback, 
+  no actual save).
+
+FIX BACKEND:
+  Ensure endpoint exists and works:
+    PUT /api/v1/users/me/preferences
+    Body: { womenOnlyPreference: true/false }
+    
+    In handler:
+      var user = await _db.Users.FindAsync(userId);
+      user.WomenOnlyPreference = request.WomenOnlyPreference;
+      await _db.SaveChangesAsync();
+      return Ok(new { message = "Preference saved" });
+
+FIX FRONTEND:
+  "Save Preference" button:
+    Show loading spinner while saving
+    On success: 
+      Change button to "✓ Saved!" for 2 seconds
+      Then revert to "Save Preference"
+      Show green toast: "Women-only preference updated"
+    On error:
+      Show red toast: "Failed to save. Try again."
+      Log error to console
+
+──────────────────────────────────────────────
+10B. Fix Emergency Contacts — contacts not saving
+──────────────────────────────────────────────
+
+BACKEND: SafetyService.cs + SafetyController.cs
+
+  Debug POST /api/v1/safety/emergency-contacts
+  
+  Common causes to check:
+  
+  1. Validation error: check required fields
+     Required: name (min 2 chars), phone (03XXXXXXXXX format)
+     Optional: relationship, email
+     
+  2. UserId not being set:
+     var userId = GetCurrentUserId(); // from JWT claims
+     contact.UserId = userId; ← this line must exist
+     
+  3. MongoDB persistence:
+     After _db.EmergencyContacts.Add(contact):
+     await _db.SaveChangesAsync(); ← must be called
+  
+  Test the endpoint directly:
+    POST /api/v1/safety/emergency-contacts
+    Body: { 
+      "name": "Test Contact",
+      "phone": "03001234567",
+      "relationship": "Family"
+    }
+  
+  Fix whatever is causing the save to fail.
+  
+  Response on success:
+    201 Created
+    { id, name, phone, relationship, userId }
+
+FRONTEND: safety-page.component.ts
+
+  Add contact form:
+    Fields:
+      Name (required): text input
+      Phone (required): 03XXXXXXXXX format with mask
+      Relationship (optional): 
+        dropdown: Family / Friend / Colleague / 
+                  Campus Security / Other
+      Email (optional): email input
+    
+    "Add Contact" button:
+      On click → validate fields inline
+      Show loading state
+      POST /api/v1/safety/emergency-contacts
+      On success:
+        Clear form
+        Add new contact to list immediately (no reload)
+        Show green toast: "Contact added successfully"
+      On error:
+        Show specific error below form:
+          "Phone format invalid" / "Name is required" / 
+          "Server error"
+  
+  Contact list display:
+    For each saved contact:
+      Avatar circle (initials) + Name + Relationship
+      Phone number shown
+      Delete button (×) with confirmation
+    
+    Empty state:
+      "No emergency contacts yet."
+      "Add family or campus security contacts."
+
+  Seed 1 dummy contact for Fatima:
+    Name: Ammi Jan
+    Phone: 03211234567
+    Relationship: Family
+
+════════════════════════════════════════════════════════
+FIX 11 — SETTINGS: Profile accessible from settings
+════════════════════════════════════════════════════════
+
+File: settings.component.ts
+
+CURRENT STATE from screenshot:
+  Settings shows shortcut cards (Profile, Driver profile,
+  Safety & SOS, Verification, Wallet, Notifications)
+  Plus red Logout button
+
+FIX — Settings cards for PASSENGER:
+
+  Keep:
+    1. Profile card → /app/profile
+       "Name, photo, gender, bio, preferences"
+    
+    2. Safety & SOS → /app/safety
+       "Emergency contacts, women-only preference"
+    
+    3. Notifications → /app/alerts/settings
+       "Manage what alerts you receive"
+    
+    4. Wallet → /app/wallet
+       "Balance, top up, transaction history"
+    
+    5. Verification → /app/verification
+       "Upload documents, check status"
+
+  REMOVE from passenger settings:
+    Driver profile card (not needed for passengers)
+
+  Add new card:
+    6. Account security → 
+       Title: "Account security"
+       Subtitle: "Phone verification, login history"
+       Show: verified phone + "Verified ✓" badge
+       Show: registered date
+       No edit option for phone (locked)
+
+  Logout button (bottom):
+    Style: full-width, outlined red pill
+    With confirmation dialog:
+      "Are you sure you want to log out?"
+      [Cancel] [Yes, log out]
+    
+    Confirmation modal:
+      background overlay (semi-transparent)
+      White card, centered
+      Two buttons: Cancel (grey outline) + Log out (red solid)
+
+════════════════════════════════════════════════════════
+EXECUTION ORDER
+════════════════════════════════════════════════════════
+
+Execute in this exact order:
+
+1.  FIX 1 — Logout button styling
+2.  FIX 2 — All top bar buttons usability
+3.  FIX 6 — Remove wallet from passenger dashboard cards
+4.  FIX 11 — Settings page cleanup
+5.  FIX 10A — Safety preference save
+6.  FIX 10B backend — Emergency contacts save
+7.  FIX 10B frontend — Emergency contacts form + seed
+8.  FIX 3A — Seed dummy ride data (backend)
+9.  FIX 3B — My Rides list cards (frontend)
+10. FIX 4A — Fare calculation logic (backend rewrite)
+11. FIX 4B — Fare display on Find a Ride (frontend)
+12. FIX 5 — Booking flow → ride appears in My Rides
+13. FIX 7A — Seed payment data (backend)
+14. FIX 7B — Payments page real data (frontend)
+15. FIX 8A — Seed chat messages (backend)
+16. FIX 8B backend — Message request system
+17. FIX 8B frontend — Chat UI with request system
+18. FIX 9 — Seed alert/notification data
+19. Build + test everything
+
+After EACH fix:
+  Run: dotnet build
+  Run: ng build
+  Fix all errors before next step.
+  Report: file changed + what exactly changed.
+
+════════════════════════════════════════════════════════
+GLOBAL RULES
+════════════════════════════════════════════════════════
+
+1.  Green brand: #12b76a everywhere
+2.  Glass design maintained
+3.  All buttons: pill shape, min 44px height
+4.  Sentence case always (never ALL CAPS/Title Case)
+5.  All loading states: spinner or skeleton
+6.  All empty states: icon + message + action button
+7.  All errors: specific inline message, not generic
+8.  Phone number: NEVER editable after set once
+9.  Seed data: use development-only flag or admin endpoint
+10. All new Angular: standalone components
+11. Real-time updates: via SignalR, no manual refresh
+════════════════════════════════════════════════════════
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-11-17T00:29:57-07:00.
+</ADDITIONAL_METADATA>

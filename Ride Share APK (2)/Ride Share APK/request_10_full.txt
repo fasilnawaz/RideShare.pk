@@ -1,0 +1,81 @@
+<USER_REQUEST>
+You are a senior full-stack developer on RideShare.pk.
+Build and wire up the complete **Admin Control Center**
+(`/admin/...`) end-to-end (backend + frontend), fully
+synchronized in real time via SignalR with both the
+**Passenger** (`/app/...`) and **Driver** (`/driver/...`)
+workspaces.
+
+All new Angular code: standalone components, lazy loaded.
+All new APIs: `[Authorize(Roles = "Admin")]`.
+UI standards: Green brand `#12b76a`, glass design, sentence
+case everywhere, pill buttons min 44px height, consistent
+SVG icons (strictly NO emojis), loading = skeleton/spinner,
+empty states = icon + message + action, errors = specific
+inline messages, single-row filter bars (no cluttered chip
+rows), and all modals/drawers strictly constrained to
+`max-width: calc(100vw - 24px)` so nothing overflows at
+`360px`. Real-time updates via SignalR, no manual refresh.
+
+════════════════════════════════════════════════════════
+CHANGE 1 — ADMIN SHELL, NAVIGATION & GLOBAL SOS LISTENER
+════════════════════════════════════════════════════════
+File: admin-shell.component.ts + app.routes.ts + RideHub.cs
+
+1A. Responsive Admin Layout (Desktop Sidebar + Mobile Drawer)
+- Route prefix: `/admin`, protected by `AdminRoleGuard`
+  (`role === 'Admin'`).
+- Top bar (`height: 56px`):
+    - Left: Mobile `≡` drawer toggle + RideShare.pk wordmark +
+      `Admin Control` emerald pill badge.
+    - Right: Live system status dot (`Live Sync`), active
+      `SOS Alerts` counter pill (flashes red when `> 0`),
+      and notification bell with unread badge.
+- Sidebar (desktop) & slide-out drawer (mobile) with SVG
+  icons:
+    1. **`Live Operations`** (`/admin/dashboard`)
+    2. **`Rides & Dispatch`** (`/admin/rides`)
+    3. **`Drivers`** (`/admin/drivers`)
+    4. **`Passengers`** (`/admin/passengers`)
+    5. **`Wallets & Top-ups`*
+<truncated 10433 bytes>
+`Resolved`), reply inline,
+  and change status (notifies user in real time).
+- **FAQ Manager Tab**: Full CRUD (Add, Edit, Reorder, Delete)
+  for the FAQs rendered on `/app/faq` across Passenger and
+  Driver apps.
+
+7B. Live Platform Configuration (`/admin/settings`)
+- Persist settings in `SystemSettings` table and broadcast
+  updates via SignalR:
+    - **`AdminEasyPaisaNumber`** (e.g., `0300-1234567`) —
+      automatically shown on the Driver's `Top up` modal.
+    - **`AdminEasyPaisaAccountTitle`** (e.g., `RideShare.pk
+      Administration`)
+    - **`DriverCommissionPercent`** (default `5`)
+    - **`InitialDriverWalletBalancePkr`** (default `200`)
+    - **`SearchRadiusKm`** (default `6`)
+    - **`WalletEnabledForPassengers`** (default `false`)
+    - **`AdvanceBookingEnabled`** (default `false`)
+
+════════════════════════════════════════════════════════
+EXECUTION ORDER
+════════════════════════════════════════════════════════
+1. CHANGE 1 & CHANGE 7 Backend (`AdminRoleGuard`, `Role_Admin`
+   SignalR group, `SystemSettings` endpoints for EasyPaisa
+   number & 5% commission, and Admin API controllers)
+2. CHANGE 2 & CHANGE 3 (`Live Operations` real-time map &
+   KPIs + `Rides & Dispatch` drawer with via-routes, gender
+   roster, added stops, and custom cancel notes)
+3. CHANGE 4 & CHANGE 5 (`Drivers` & `Passengers` management +
+   `Wallets & Top-ups` EasyPaisa TID approval queue +
+   `Payments & 5% Commission` ledger with PDF export)
+4. CHANGE 6 & CHANGE 7 Frontend (`SOS Command Center` with
+   live alarm + `Support & FAQ CMS` + `System Settings` UI)
+After EACH step run: `dotnet build` and `ng build`. Fix all
+errors before the next step, then report: files changed +
+what changed in each.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-11-24T22:14:13-07:00.
+</ADDITIONAL_METADATA>

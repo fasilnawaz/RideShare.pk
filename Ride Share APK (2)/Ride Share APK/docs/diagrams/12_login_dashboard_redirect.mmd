@@ -1,0 +1,10 @@
+%% 12. Login and Dashboard Redirection
+flowchart TD
+    A["User Submits Login Form"] --> B["AuthService.login()"]
+    B --> C["TokenStorageService Saves JWT & User"]
+    C --> D["getDefaultRouteForUser()"]
+    D --> E{"Check Role"}
+    E -- "Admin" --> F["/app/admin (Admin Control)"]
+    E -- "Driver" --> G["/driver/requests (+ Sidebar Dashboard /driver/dashboard)"]
+    E -- "Passenger" --> H["/app/find-ride"]
+    F & G & H --> I["AppShellComponent Connects SignalR"]

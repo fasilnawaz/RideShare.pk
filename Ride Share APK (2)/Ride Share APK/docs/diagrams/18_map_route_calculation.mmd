@@ -1,0 +1,9 @@
+%% 18. Map and Route Calculation Workflow
+flowchart TD
+    A["Origin & Destination Coords"] --> B["Frontend UnifiedGeoService / Backend GoogleMapsService"]
+    B --> C{"Google Maps Key / Quota OK?"}
+    C -- "Yes" --> D["Google Maps & Directions API"]
+    C -- "No / Fallback" --> E["OpenStreetMap Nominatim + OSRM + Leaflet"]
+    E --> F{"OSRM Available?"}
+    F -- "Yes" --> G["Full Road Polyline + Road Distance + Duration"]
+    F -- "No" --> H["Haversine Straight-Line Estimate (x1.35 road factor)"]

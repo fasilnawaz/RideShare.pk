@@ -1,0 +1,10 @@
+%% 5. GPS Location Tracking Workflow
+flowchart LR
+    A["Driver Trip / Online Start"] --> B["GeolocationService.watchPosition()"]
+    B --> C{"Browser / Device Permission?"}
+    C -- "Denied" --> D["Show Permission Error (No Fake GPS)"]
+    C -- "Granted" --> E["Real Coords + Accuracy(m) + Timestamp"]
+    E --> F["SignalR UpdateDriverLocation / StreamDriverLocation"]
+    E --> G["POST /api/v1/locations/me (every >=10s)"]
+    F --> H["RideHub Validates Range & Driver Ownership"]
+    H --> I["Broadcast to Ride Group & Admin Live Map"]

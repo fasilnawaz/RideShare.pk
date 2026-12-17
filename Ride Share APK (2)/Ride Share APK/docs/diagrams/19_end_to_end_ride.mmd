@@ -1,0 +1,9 @@
+%% 19. Complete End-to-End Ride Execution
+flowchart LR
+    S1["1. Login & JWT"] --> S2["2. Driver Online + Corridor"]
+    S2 --> S3["3. Passenger Search (Geofence + Fare)"]
+    S3 --> S4["4. Corridor + Gender Match"]
+    S4 --> S5["5. Driver Accept + Auto-Lock Route"]
+    S5 --> S6["6. Real-Time GPS & Status Sync"]
+    S6 --> S7["7. PIN Verify & Ride InProgress"]
+    S7 --> S8["8. Dropoff, Payment & 5-Star Rating"]

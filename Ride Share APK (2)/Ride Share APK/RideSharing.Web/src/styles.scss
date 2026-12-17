@@ -1,0 +1,155 @@
+@import './styles/rideshare-theme.css';
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; }
+button, input, select, textarea { font-family: inherit; }
+
+button, a.btn, .chip {
+  min-height: 44px;
+}
+
+/* 2D: Shared button standards across the app */
+.btn-primary, .rs-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: #12b76a;
+  color: #ffffff;
+  border: none;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(18, 183, 106, 0.25);
+}
+.btn-primary:hover:not(:disabled), .rs-btn-primary:hover:not(:disabled) {
+  background: #0ea35d;
+  box-shadow: 0 4px 12px rgba(18, 183, 106, 0.35);
+  transform: translateY(-1px);
+}
+.btn-primary:disabled, .rs-btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-outline, .rs-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #374151;
+  border: 1.5px solid #d1d5db;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+.btn-outline:hover:not(:disabled), .rs-btn-outline:hover:not(:disabled) {
+  background: #f9fafb;
+  border-color: #9ca3af;
+  color: #111827;
+}
+
+.btn-danger, .rs-btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: #fee2e2;
+  color: #dc2626;
+  border: 1.5px solid #fca5a5;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+.btn-danger:hover:not(:disabled), .rs-btn-danger:hover:not(:disabled) {
+  background: #dc2626;
+  color: #ffffff;
+  border-color: #dc2626;
+}
+
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+  border: 1.5px solid #e5e7eb;
+  background: #ffffff;
+  color: #374151;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  padding: 0;
+}
+.btn-icon:hover:not(:disabled) {
+  background: #f3f4f6;
+  border-color: #d1d5db;
+}
+
+@media (max-width: 768px) {
+  input, select, textarea {
+    font-size: 16px; /* avoid iOS zoom */
+    max-width: 100%;
+  }
+}
+
+/* Global Phase 1 UI/UX Rules: Single-line pills/buttons, zero horizontal overflow, bounded modals */
+.rs-page, .page, .page-wrap, .admin-page, .driver-page, .passenger-page, .rs-card, .rs-glass {
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+button.pill, a.pill, button.chip, a.chip, .filter-pill, .tab-btn, [role="tab"],
+.modal-actions button, .dialog-actions button, .rs-modal-actions button,
+.btn-primary, .rs-btn-primary, .btn-outline, .rs-btn-outline, .btn-danger, .rs-btn-danger,
+.rs-btn, .btn-refresh, .sos-btn, .sos-shield-pill {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.rs-modal-dialog, [role="dialog"]:not(.rs-drawer):not(.drawer) {
+  box-sizing: border-box;
+  width: calc(100vw - 24px);
+  max-width: 520px;
+  max-height: 85dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+}

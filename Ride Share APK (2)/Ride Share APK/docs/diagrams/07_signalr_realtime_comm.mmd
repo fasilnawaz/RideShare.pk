@@ -1,0 +1,13 @@
+%% 7. Driver-Passenger Real-Time SignalR Communication
+sequenceDiagram
+    participant DRV as Driver App
+    participant API as DriversController / RideService
+    participant DB as MongoDB + EF Core
+    participant HUB as RideHub (/hubs/ride)
+    participant PAX as Passenger App
+    DRV->>API: Click "Arrived at pickup" (POST)
+    API->>DB: RideStateMachine Validate & Save Status
+    DB-->>API: Saved Successfully
+    API->>HUB: Publish "DriverArrived" & "RideStatusChanged"
+    HUB->>PAX: Push Event to Ride_{id} & Passenger_{id}
+    PAX->>PAX: SignalRService -> NgZone -> UI Updates Live

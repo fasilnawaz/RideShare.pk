@@ -1,0 +1,10 @@
+%% 20. Complete Data Flow Diagram (DFD)
+flowchart LR
+    P(("Passenger")) -->|Request / GPS / Chat| SYS["RideShare.pk Backend & Hub"]
+    D(("Driver")) -->|Corridor / GPS / Status| SYS
+    A(("Admin")) -->|Approve / SOS / Config| SYS
+    SYS -->|Live Offers & Updates| D
+    SYS -->|Matches & Live Tracking| P
+    SYS -->|Fleet Map & Alerts| A
+    SYS <-->|Read / Write| DB[("MongoDB + EF InMemory")]
+    SYS <-->|Routes & Places| EXT["Google Maps / OSRM / OSM"]

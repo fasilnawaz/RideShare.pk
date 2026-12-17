@@ -1,0 +1,7 @@
+%% 15. Fare Calculation Workflow
+flowchart LR
+    A["Route Distance (km) & Passenger Count (N)"] --> B["BaseFare = 60 PKR per Rider"]
+    B --> C["DistanceFare = Round(km * PerKmRate)"]
+    C --> D["PerRiderDistShare = Round(DistanceFare / N)"]
+    D --> E["SharedFare = BaseFare + PerRiderDistShare"]
+    E --> F["TotalRideFare = SharedFare * N"]

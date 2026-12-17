@@ -1,0 +1,12 @@
+%% 4. Driver Matching and Assignment Workflow
+flowchart TD
+    A["New RideRequest (Pick, Drop, GenderPref, Seats)"] --> B["Filter Online Drivers with Free Seats"]
+    B --> C{"GenderMatchingRules.IsEligible()"}
+    C -- "Mismatch (e.g. WomenOnly)" --> X["Exclude Driver"]
+    C -- "Compatible" --> D{"Driver Has Active Route?"}
+    D -- "Open Mode" --> E["Haversine Distance <= 6 km"]
+    D -- "Custom / AutoLocked Route" --> F["RouteCorridorMatcher.EvaluateCorridorMatch()"]
+    F --> G{"Perpendicular Dist <= 6 km & Forward Order?"}
+    G -- "No" --> X
+    G -- "Yes" --> H["Send Pop-up + Ride Preference via SignalR"]
+    E --> H

@@ -1,0 +1,10 @@
+%% 8. SignalR Connection and Reconnection
+stateDiagram-v2
+    [*] --> Disconnected
+    Disconnected --> Connecting: connect() with JWT
+    Connecting --> Connected: start() succeeds
+    Connecting --> Disconnected: start() fails (retry 3s)
+    Connected --> Reconnecting: Network Drop
+    Reconnecting --> Connected: withAutomaticReconnect([0,2,5,10,30s])
+    Connected --> Connected: Re-invoke JoinRide() + reconnected$ Sync
+    Reconnecting --> Disconnected: Max Retries Exhausted

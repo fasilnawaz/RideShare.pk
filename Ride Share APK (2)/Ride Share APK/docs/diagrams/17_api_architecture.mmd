@@ -1,0 +1,9 @@
+%% 17. API Communication Architecture
+flowchart TB
+    REQ["Incoming HTTP Request (/api/v1/...)"] --> CORS["CORS Policy (AllowFrontend)"]
+    CORS --> EXC["GlobalExceptionHandlerMiddleware"]
+    EXC --> JWT["JwtBearer Authentication"]
+    JWT --> AUTHZ["Policy & Role Authorization"]
+    AUTHZ --> VAL["FluentValidation / Geofence Check"]
+    VAL --> CTRL["Controller -> Service -> MongoStore"]
+    CTRL --> RESP["Standardized ApiResponse<T>"]
