@@ -11,6 +11,9 @@ export class NativeShellService {
 
     try {
       const { StatusBar, Style } = await import('@capacitor/status-bar');
+      try {
+        await StatusBar.setOverlaysWebView({ overlay: false });
+      } catch { /* web / unsupported */ }
       await StatusBar.setStyle({ style: Style.Dark });
       // Dark app chrome
       try {

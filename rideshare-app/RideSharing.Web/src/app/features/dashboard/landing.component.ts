@@ -47,7 +47,7 @@ import { AuthService } from '../../core/services/auth.service';
             <a routerLink="/app/dashboard" class="btn primary">Dashboard</a>
           } @else {
             <a routerLink="/auth" class="btn ghost">Sign in</a>
-            <a routerLink="/auth/register" class="btn primary">Get started</a>
+            <a routerLink="/auth/register" class="btn primary nav-register-desktop">Get started</a>
           }
         </nav>
       </header>
@@ -162,7 +162,7 @@ import { AuthService } from '../../core/services/auth.service';
     .landing { min-height: 100vh; background: #f3faf6; color: #0f172a; }
     .top {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 0.75rem; padding: 0.85rem 1.25rem; background: #fff;
+      gap: 0.75rem; padding: calc(0.85rem + env(safe-area-inset-top, 0px)) 1.25rem 0.85rem; background: #fff;
       border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; z-index: 20;
     }
     .brand { display: flex; align-items: center; gap: 0.55rem; text-decoration: none; color: inherit; }
@@ -361,6 +361,33 @@ import { AuthService } from '../../core/services/auth.service';
       background:rgba(255,255,255,.82)!important;backdrop-filter:blur(14px)!important;
       border:1px solid rgba(255,255,255,.9)!important;border-radius:18px!important;
       box-shadow:0 12px 36px rgba(15,23,42,.08)!important;
+    }
+    @media (max-width: 768px) {
+      .top {
+        flex-wrap: nowrap;
+        padding: calc(0.65rem + env(safe-area-inset-top, 0px)) 1rem 0.65rem;
+      }
+      .brand {
+        flex-shrink: 0;
+      }
+      .nav {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        flex-wrap: nowrap;
+        gap: 0.5rem;
+      }
+      .nav-link,
+      .nav-register-desktop {
+        display: none !important;
+      }
+      .hero {
+        padding: 1.5rem 1rem 1.75rem;
+        gap: 1.25rem;
+      }
     }
   `]
 })
